@@ -118,3 +118,35 @@
 .contact-submit:hover {
   background: #2a3b2f;
 }
+
+.contact-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.contact-field :is(input, select, textarea):disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.contact-message-hint {
+  color: #92958c;
+  font-size: 12px;
+}
+
+.contact-form-feedback {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid #dce5d7;
+  border-radius: 8px;
+  background: #eef3eb;
+  color: #50644f;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.contact-form-error {
+  border-color: #e8c8be;
+  background: #fff6f2;
+  color: #a24436;
+}
