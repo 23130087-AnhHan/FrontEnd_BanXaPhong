@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
 import { faComment } from '@fortawesome/free-regular-svg-icons/faComment'
 import { faLeaf } from '@fortawesome/free-solid-svg-icons/faLeaf'
 import { faMinus } from '@fortawesome/free-solid-svg-icons/faMinus'
@@ -26,10 +27,29 @@ export default function Chatbox() {
   const [showTip, setShowTip] = useState(true)
   const [messages, setMessages] = useState<ChatMessage[]>(() => [welcomeMessage()])
   const [draft, setDraft] = useState('')
+  const launcherRef = useRef<HTMLButtonElement>(null)
+  const wasOpen = useRef(false)
+
+  useEffect(() => {
+    if (!isOpen && wasOpen.current) launcherRef.current?.focus({ preventScroll: true })
+    wasOpen.current = isOpen
+  }, [isOpen])
+
+  function openChat() {
+    setIsOpen(true)
+    setShowTip(false)
+  }
 
   function closeChat() {
     setIsOpen(false)
     setIsMinimized(false)
+  }
+
+  function closeOnEscape(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Escape' && isOpen) {
+      event.stopPropagation()
+      closeChat()
+    }
   }
 
   function sendMessage(text: string) {
@@ -49,9 +69,9 @@ export default function Chatbox() {
   }
 
   return (
-    <div className="chatbox">
+    <div className="chatbox" onKeyDown={closeOnEscape}>
       {isOpen ? (
-        <section className={'chatbox-window' + (isMinimized ? ' minimized' : '')} aria-labelledby="chatbox-heading">
+        <section id="chatbox-window" className={'chatbox-window' + (isMinimized ? ' minimized' : '')} aria-labelledby="chatbox-heading">
           <div className="chatbox-header">
             <span className="chatbox-avatar"><Icon icon={faLeaf} /></span>
             <div className="chatbox-heading">
@@ -89,7 +109,7 @@ export default function Chatbox() {
               </button>
             </div>
           )}
-          <button className="chatbox-toggle" type="button" aria-label="Mở chat tư vấn Saponi" onClick={() => { setIsOpen(true); setShowTip(false) }}>
+          <button ref={launcherRef} className="chatbox-toggle" type="button" aria-label="Mở chat tư vấn Saponi" onClick={openChat}>
             <Icon icon={faComment} />
           </button>
         </>

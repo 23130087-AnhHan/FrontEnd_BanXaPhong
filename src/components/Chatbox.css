@@ -281,3 +281,29 @@
   color: #9ca397;
   cursor: not-allowed;
 }
+
+@media (max-width: 576px) {
+  .chatbox {
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .chatbox-window,
+  .chatbox-tip {
+    max-width: calc(100vw - 24px);
+  }
+
+  .chatbox-window {
+    max-height: calc(100dvh - 24px - env(safe-area-inset-bottom));
+  }
+
+  .chatbox-form input {
+    font-size: 16px;
+  }
+}
+
+@media (max-height: 480px) {
+  .chatbox-quick-replies {
+    display: none;
+  }
+}
