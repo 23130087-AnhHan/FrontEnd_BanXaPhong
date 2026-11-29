@@ -5,10 +5,24 @@ import { createCheckoutOrder, cleanupOrderCart, findCheckout } from '../shared/o
 import { filterBy, CHECKOUT_SHIPPING_FEE } from '../shared/checkout.ts'
 import type { CheckoutInput, CheckoutContext, OrderItem, OrderRecord, PaymentAttempt } from '../shared/checkout.ts'
 
+export class PaymentUnavailableError extends Error {}
+
 export async function dbRequest<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(config.apiUrl + path, { ...options, signal: AbortSignal.timeout(10000) })
-  if (!response.ok) throw new Error('Chưa đọc hoặc lưu được dữ liệu đơn hàng. Vui lòng thử lại.')
-  return response.status === 204 ? undefined as T : response.json()
+  let response: Response
+  try {
+    response = await fetch(config.apiUrl + path, { ...options, signal: AbortSignal.timeout(10000) })
+  } catch {
+    throw new PaymentUnavailableError('Chưa kết nối được dữ liệu đơn hàng. Vui lòng thử lại.')
+  }
+  if (!response.ok) {
+    const message = 'Chưa đọc hoặc lưu được dữ liệu đơn hàng. Vui lòng thử lại.'
+    throw response.status >= 500 ? new PaymentUnavailableError(message) : new Error(message)
+  }
+  try {
+    return response.status === 204 ? undefined as T : await response.json()
+  } catch {
+    throw new PaymentUnavailableError('Chưa đọc được kết quả lưu đơn hàng. Vui lòng thử lại.')
+  }
 }
 
 export function orderContext(userId: string): CheckoutContext {
@@ -32,6 +46,29 @@ function matchAttempt(order: OrderRecord, params: Record<string, string>) {
   return attempt
 }
 
+async function applyVerifiedResult(order: OrderRecord, params: Record<string, string>) {
+  matchAttempt(order, params)
+  if (order.paymentStatus !== 'paid') {
+    const paid = params.vnp_ResponseCode === '00' && params.vnp_TransactionStatus === '00'
+    const failed = isRetryable(params)
+    if (!paid && !failed) return order
+    const attempts = (order.vnpayAttempts || []).map((attempt): PaymentAttempt => attempt.txnRef === params.vnp_TxnRef ? {
+      ...attempt, status: paid ? 'paid' : 'failed', responseCode: params.vnp_ResponseCode, transactionNo: params.vnp_TransactionNo,
+    } : attempt)
+    const current = order.vnpayAttempts?.at(-1)?.txnRef === params.vnp_TxnRef
+    order = await patchOrder(order.id, {
+      vnpayAttempts: attempts,
+      updatedAt: new Date().toISOString(),
+      ...(paid ? { paymentStatus: 'paid', paymentTransactionNo: params.vnp_TransactionNo, paymentPaidAt: new Date().toISOString(), cartCleanupPending: true }
+        : current ? { paymentStatus: 'failed' } : {}),
+    })
+  }
+  if (order.paymentStatus === 'paid' && order.cartCleanupPending) {
+    try { await finalizePayment(order.id, order.userId) } catch {}
+  }
+  return ownedOrder(order.id, order.userId)
+}
+
 export async function paymentStatus(orderId: string, userId: string) {
   const order = await ownedOrder(orderId, userId)
   const attempt = order.vnpayAttempts?.at(-1)
@@ -51,14 +88,15 @@ export async function checkoutStatus(checkoutId: string, userId: string) {
 export async function verifyReturn(query: string, userId: string) {
   const params = verifyCallback(query)
   const orders = await dbRequest<OrderRecord[]>('/orders' + filterBy('userId', userId))
-  const candidate = orders.find((order) => order.vnpayAttempts?.some((attempt) => attempt.txnRef === params.vnp_TxnRef))
-  if (!candidate) throw new Error('Không tìm thấy giao dịch của tài khoản này.')
-  const order = await ownedOrder(candidate.id, userId)
-  matchAttempt(order, params)
+  const matches = orders.filter((order) => order.vnpayAttempts?.some((attempt) => attempt.txnRef === params.vnp_TxnRef))
+  if (matches.length !== 1) throw new Error('Không tìm thấy giao dịch của tài khoản này.')
+  const order = await applyVerifiedResult(await ownedOrder(matches[0].id, userId), params)
+  const paid = params.vnp_ResponseCode === '00' && params.vnp_TransactionStatus === '00'
+  const failed = isRetryable(params)
   return {
     ...await paymentStatus(order.id, userId),
     canResume: false,
-    gatewayResult: params.vnp_ResponseCode === '00' && params.vnp_TransactionStatus === '00' ? 'success' : params.vnp_ResponseCode === '24' ? 'cancelled' : 'failed',
+    gatewayResult: paid ? 'success' : failed ? params.vnp_ResponseCode === '24' ? 'cancelled' : 'failed' : 'pending',
     canRetry: order.paymentStatus !== 'paid' && order.status !== 'cancelled' && order.vnpayAttempts?.at(-1)?.txnRef === params.vnp_TxnRef && isRetryable(params),
   }
 }
@@ -131,24 +169,9 @@ export async function handleIpn(query: string) {
     const order = matches[0]
     try { matchAttempt(order, params) }
     catch { return { RspCode: '04', Message: 'Invalid amount' } }
-    if (order.paymentStatus === 'paid') {
-      if (order.cartCleanupPending) { try { await finalizePayment(order.id, order.userId) } catch {} }
-      return { RspCode: '02', Message: 'Order already confirmed' }
-    }
-    const paid = params.vnp_ResponseCode === '00' && params.vnp_TransactionStatus === '00'
-    if (paid && (!/^\d{1,20}$/.test(params.vnp_TransactionNo || '') || !/^\d{14}$/.test(params.vnp_PayDate || ''))) return { RspCode: '97', Message: 'Missing transaction information' }
-    const failed = isRetryable(params)
-    const attempts = (order.vnpayAttempts || []).map((attempt): PaymentAttempt => attempt.txnRef === params.vnp_TxnRef ? {
-      ...attempt, status: paid ? 'paid' : failed ? 'failed' : 'pending', responseCode: params.vnp_ResponseCode, transactionNo: params.vnp_TransactionNo,
-    } : attempt)
-    const current = order.vnpayAttempts?.at(-1)?.txnRef === params.vnp_TxnRef
-    await patchOrder(order.id, {
-      vnpayAttempts: attempts,
-      ...(paid ? { paymentStatus: 'paid', paymentTransactionNo: params.vnp_TransactionNo, paymentPaidAt: new Date().toISOString(), cartCleanupPending: true }
-        : current ? { paymentStatus: failed ? 'failed' : 'pending' } : {}),
-    })
-    if (paid) { try { await finalizePayment(order.id, order.userId) } catch {} }
-    return { RspCode: '00', Message: 'Confirm success' }
+    const alreadyPaid = order.paymentStatus === 'paid'
+    await applyVerifiedResult(order, params)
+    return alreadyPaid ? { RspCode: '02', Message: 'Order already confirmed' } : { RspCode: '00', Message: 'Confirm success' }
   } catch {
     return { RspCode: '99', Message: 'Unable to save payment result' }
   }

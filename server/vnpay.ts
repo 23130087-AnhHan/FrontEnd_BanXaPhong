@@ -29,6 +29,10 @@ export function verifyCallback(query: string) {
   if (!params.vnp_TxnRef || (params.vnp_CurrCode && params.vnp_CurrCode !== 'VND') || !/^\d{1,12}$/.test(params.vnp_Amount || '') || !/^\d{2}$/.test(params.vnp_ResponseCode || '') || !/^\d{2}$/.test(params.vnp_TransactionStatus || '')) {
     throw new Error('Kết quả VNPay thiếu thông tin giao dịch.')
   }
+  if (params.vnp_ResponseCode === '00' && params.vnp_TransactionStatus === '00'
+    && (!/^\d{1,20}$/.test(params.vnp_TransactionNo || '') || !/^\d{14}$/.test(params.vnp_PayDate || ''))) {
+    throw new Error('Kết quả VNPay thiếu mã giao dịch hoặc thời gian thanh toán.')
+  }
   return params
 }
 

@@ -46,8 +46,9 @@ URL thanh toán cần khớp email do VNPay cấp. `VNPAY_RETURN_URL` mặc đ�
 
 - Node đọc giỏ hàng và danh mục từ JSON Server, tính tiền và tạo đơn VNPay chưa thanh toán. Phí giao hàng giữ nguyên 30.000đ.
 - URL gửi tới VNPay có chữ ký HMAC-SHA512, số tiền nhân 100, mã giao dịch riêng và thời hạn 15 phút.
-- Return URL chỉ kiểm tra và hiển thị kết quả. IPN kiểm tra chữ ký, merchant, mã giao dịch và số tiền trước khi cập nhật thanh toán.
-- IPN thành công đánh dấu đơn đã thanh toán rồi dọn đúng sản phẩm đã đặt. Nếu giỏ đã thay đổi hoặc dọn thất bại, giữ sản phẩm và hiển thị thông báo để kiểm tra lại.
+- Trong bản Sandbox của đồ án, Node xác minh chữ ký, merchant, mã giao dịch, số tiền và thông tin thanh toán từ Return URL rồi cập nhật đơn. Người dùng quay về website có thể hoàn tất đơn ngay cả khi IPN chưa tới. IPN vẫn xử lý kết quả qua cùng một hàm, không cập nhật trùng hoặc hạ trạng thái đơn đã thanh toán.
+- Xác nhận thành công được lưu trước khi dọn đúng sản phẩm đã đặt. Nếu giỏ đã thay đổi hoặc dọn thất bại, giữ sản phẩm và hiển thị thông báo để kiểm tra lại. Nếu mất kết nối, trang kết quả tự thử lại tối đa ba lần; người dùng có thể bấm kiểm tra lại sau khi dịch vụ hoạt động.
+- Nếu người dùng đóng trình duyệt trước khi quay về website, đơn vẫn cần IPN hoặc đối soát với VNPay. Bản đồ án không tự coi giao dịch chưa rõ kết quả là thành công hoặc tạo lượt thanh toán mới cho giao dịch đang chờ.
 - Thanh toán lại từ kết quả hủy/thất bại hợp lệ tạo mã giao dịch mới cho cùng đơn. Giao dịch còn chờ dùng lại URL chưa hết hạn. Trường hợp hết hạn nhưng chưa có kết quả xác nhận sẽ được giữ chờ đối soát, không tự đánh dấu thất bại hoặc thu tiền lại.
 
 ## Kiểm tra
