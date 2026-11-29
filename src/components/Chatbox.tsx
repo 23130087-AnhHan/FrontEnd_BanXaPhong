@@ -4,17 +4,48 @@ import { faLeaf } from '@fortawesome/free-solid-svg-icons/faLeaf'
 import { faMinus } from '@fortawesome/free-solid-svg-icons/faMinus'
 import { faChevronUp } from '@fortawesome/free-solid-svg-icons/faChevronUp'
 import { faXmark } from '@fortawesome/free-solid-svg-icons/faXmark'
+import { faRotateRight } from '@fortawesome/free-solid-svg-icons/faRotateRight'
 import Icon from './Icon'
+import ChatboxMessages from './ChatboxMessages'
+import type { ChatMessage } from './ChatboxMessages'
+import ChatboxInput from './ChatboxInput'
 import './Chatbox.css'
+
+function welcomeMessage(): ChatMessage {
+  return {
+    id: 'welcome',
+    sender: 'bot',
+    text: 'Chào bạn! Mình là trợ lý Saponi. Bạn muốn tìm xà phòng theo loại da, mùi hương hay ngân sách?',
+    createdAt: new Date().toISOString(),
+  }
+}
 
 export default function Chatbox() {
   const [isOpen, setIsOpen] = useState(false)
   const [isMinimized, setIsMinimized] = useState(false)
   const [showTip, setShowTip] = useState(true)
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [welcomeMessage()])
+  const [draft, setDraft] = useState('')
 
   function closeChat() {
     setIsOpen(false)
     setIsMinimized(false)
+  }
+
+  function sendMessage(text: string) {
+    const content = text.trim().slice(0, 500)
+    if (!content) return
+    setMessages((previous) => [...previous, {
+      id: crypto.randomUUID(),
+      sender: 'user',
+      text: content,
+      createdAt: new Date().toISOString(),
+    }])
+  }
+
+  function clearChat() {
+    setMessages([welcomeMessage()])
+    setDraft('')
   }
 
   return (
@@ -28,6 +59,11 @@ export default function Chatbox() {
               <p>Xà phòng thiên nhiên, dịu lành mỗi ngày</p>
             </div>
             <div className="chatbox-actions">
+              {!isMinimized && (
+                <button type="button" aria-label="Làm mới cuộc trò chuyện" onClick={clearChat}>
+                  <Icon icon={faRotateRight} />
+                </button>
+              )}
               <button type="button" aria-label={isMinimized ? 'Mở rộng chat' : 'Thu nhỏ chat'} aria-expanded={!isMinimized} onClick={() => setIsMinimized(!isMinimized)}>
                 <Icon icon={isMinimized ? faChevronUp : faMinus} />
               </button>
@@ -36,7 +72,12 @@ export default function Chatbox() {
               </button>
             </div>
           </div>
-          {!isMinimized && <div className="chatbox-body" />}
+          {!isMinimized && (
+            <>
+              <ChatboxMessages messages={messages} />
+              <ChatboxInput value={draft} onChange={setDraft} onSend={sendMessage} />
+            </>
+          )}
         </section>
       ) : (
         <>
