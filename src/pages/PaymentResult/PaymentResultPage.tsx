@@ -4,7 +4,7 @@ import { useDispatch } from 'react-redux'
 import type { AppDispatch } from '../../store/store'
 import { loadCart } from '../../store/cartSlice'
 import { layNguoiDungHienTai } from '../../api/authApi'
-import { finalizeVnpay, getVnpayCheckout, getVnpayStatus, openVnpay, retryVnpay, verifyVnpayReturn } from '../../api/paymentApi'
+import { finalizeVnpay, getVnpayCheckout, getVnpayStatus, openVnpay, retryVnpay, verifyVnpayReturn, PaymentRequestError } from '../../api/paymentApi'
 import type { PaymentResult } from '../../api/paymentApi'
 import { clearCheckoutDraft, readCheckoutDraft } from '../Checkout/checkoutStorage'
 import './PaymentResultPage.css'
@@ -27,6 +27,7 @@ export default function PaymentResultPage() {
     let timer: number | undefined
     let receipt: PaymentResult | null = null
     let polls = 0
+    let connectionRetries = 0
     const controller = new AbortController()
     const params = new URLSearchParams(query)
     const hasCallback = [...params.keys()].some((key) => key.startsWith('vnp_'))
@@ -40,26 +41,33 @@ export default function PaymentResultPage() {
         else if (params.get('checkout')) data = await getVnpayCheckout(params.get('checkout')!, controller.signal)
         else throw new Error('Chưa có mã giao dịch để kiểm tra. Vui lòng chọn đơn hàng từ lịch sử.')
         if (!active) return
+        connectionRetries = 0
+        setError('')
         receipt ??= data
         setResult({ ...data, gatewayResult: receipt.gatewayResult, canRetry: receipt.gatewayResult ? receipt.canRetry : data.canRetry, canResume: receipt.gatewayResult ? false : data.canResume })
         setLoading(false)
         if (data.paymentStatus === 'paid') {
           setWaiting(false)
           let incomplete = true
-          try { incomplete = (await finalizeVnpay(data.orderId)).incomplete } catch {}
+          try { incomplete = (await finalizeVnpay(data.orderId, controller.signal)).incomplete } catch {}
           if (!active) return
           const user = layNguoiDungHienTai()
           if (user && data.checkoutId && readCheckoutDraft(user.id).checkoutId === data.checkoutId) clearCheckoutDraft(user.id)
-          await dispatch(loadCart())
+          dispatch(loadCart())
           if (active) navigate('/dat-hang-thanh-cong/' + encodeURIComponent(data.orderId), { replace: true, state: { cartCleanupFailed: incomplete } })
           return
         }
-        if ((receipt.gatewayResult === 'success' || (!receipt.gatewayResult && data.paymentStatus === 'pending')) && polls++ < 10) {
+        if (data.paymentStatus === 'pending' && (!receipt.gatewayResult || receipt.gatewayResult === 'pending') && polls++ < 10) {
           setWaiting(true)
           timer = window.setTimeout(check, 2000)
         } else setWaiting(false)
       } catch (error) {
         if (!active) return
+        if (error instanceof PaymentRequestError && error.retryable && connectionRetries++ < 3) {
+          setLoading(true)
+          timer = window.setTimeout(check, 2000)
+          return
+        }
         setError(error instanceof Error ? error.message : 'Chưa kiểm tra được kết quả thanh toán.')
         setLoading(false)
         setWaiting(false)
@@ -87,8 +95,9 @@ export default function PaymentResultPage() {
     }
   }
 
-  const cancelled = result?.gatewayResult === 'cancelled'
-  const failed = result?.gatewayResult === 'failed' || result?.paymentStatus === 'failed'
+  const paid = result?.paymentStatus === 'paid'
+  const cancelled = !paid && result?.gatewayResult === 'cancelled'
+  const failed = !paid && (result?.gatewayResult === 'failed' || result?.paymentStatus === 'failed')
   let title = 'Chờ xác nhận thanh toán'
   if (loading) title = 'Đang kiểm tra thanh toán'
   else if (error && !result) title = 'Không thể xác minh thanh toán'

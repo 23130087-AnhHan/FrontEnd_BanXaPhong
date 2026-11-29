@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { config } from './config.ts'
-import { createPayment, startPayment, paymentStatus, checkoutStatus, verifyReturn, finalizePayment, handleIpn, paymentTask } from './paymentService.ts'
+import { createPayment, startPayment, paymentStatus, checkoutStatus, verifyReturn, finalizePayment, handleIpn, paymentTask, PaymentUnavailableError } from './paymentService.ts'
 import type { CheckoutInput } from '../shared/checkout.ts'
 
 export function json(response: ServerResponse, data: unknown, status = 200) {
@@ -63,7 +63,7 @@ export function createPaymentServer(ipnOnly = false) {
             json(response, await paymentTask(() => createPayment(String(body.orderId || ''), userId, ip, typeof body.returnQuery === 'string' ? body.returnQuery : undefined)))
             return
           case '/api/payments/vnpay/verify-return':
-            json(response, await verifyReturn(String(body.query || ''), userId))
+            json(response, await paymentTask(() => verifyReturn(String(body.query || ''), userId)))
             return
           case '/api/payments/vnpay/finalize':
             json(response, await paymentTask(() => finalizePayment(String(body.orderId || ''), userId)))
@@ -72,7 +72,7 @@ export function createPaymentServer(ipnOnly = false) {
       }
       json(response, { message: 'Không tìm thấy API.' }, 404)
     } catch (error) {
-      json(response, { message: error instanceof Error ? error.message : 'Dịch vụ thanh toán chưa xử lý được yêu cầu.' }, 400)
+      json(response, { message: error instanceof Error ? error.message : 'Dịch vụ thanh toán chưa xử lý được yêu cầu.' }, error instanceof PaymentUnavailableError ? 503 : 400)
     }
   })
 }
