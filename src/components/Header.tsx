@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { FormEvent, KeyboardEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import type { RootState } from '../store/store'
@@ -32,6 +32,7 @@ export default function Header({ activePage, cartCount = 0 }: HeaderProps) {
   const currentPage = activePage || navigation.find((item) => item.href === location.pathname)?.id
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [nguoiDung, setNguoiDung] = useState(layNguoiDungHienTai)
+  const query = location.pathname === '/products' ? new URLSearchParams(location.search).get('q') || '' : ''
   const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -62,6 +63,15 @@ export default function Header({ activePage, cartCount = 0 }: HeaderProps) {
       return
     }
     navigate('/hobby')
+  }
+
+  function searchProducts(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const keyword = String(new FormData(event.currentTarget).get('q') || '').trim()
+    const params = new URLSearchParams()
+    if (keyword) params.set('q', keyword)
+    navigate({ pathname: '/products', search: params.toString() })
+    setIsMenuOpen(false)
   }
 
   return (
@@ -101,13 +111,15 @@ export default function Header({ activePage, cartCount = 0 }: HeaderProps) {
           </nav>
         </div>
 
-        <form className="header-search" role="search" action="/san-pham" method="get">
+        <form className="header-search" role="search" onSubmit={searchProducts}>
           <button type="submit" aria-label="Tìm kiếm">
             <Icon icon={faMagnifyingGlass} />
           </button>
           <input
+            key={location.key}
             type="search"
             name="q"
+            defaultValue={query}
             aria-label="Tìm kiếm xà phòng"
             placeholder="Tìm kiếm xà phòng thủ công, hương liệu thiên nhiên..."
           />

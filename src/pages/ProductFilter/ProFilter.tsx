@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { useSearchParams } from 'react-router-dom'
 import type { AppDispatch, RootState } from '../../store/store'
 import { loadProducts } from '../../components/ProductSlice'
 import ProListFilter from "./components/ProListFilter";
@@ -59,9 +60,21 @@ const selectSort = [
 ]
 const ITEMS_PER_PAGE = 8
 
+function normalizeSearch(value: string) {
+    return value.normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[đĐ]/g, 'd')
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, ' ')
+}
+
 export default function ProFilter() {
     const dispatch = useDispatch<AppDispatch>()
-    const products = useSelector((state: RootState) => state.products.items)
+    const [searchParams] = useSearchParams()
+    const query = (searchParams.get('q') || '').trim()
+    const keyword = normalizeSearch(query)
+    const { items: products, status, error } = useSelector((state: RootState) => state.products)
     const [brandItems, setBrandItems] = useState<FilterItem[]>(defaultBrandItems) 
     const [categories, setCategories] = useState<FilterItem[]>(defaultCategories)
     const [selectedCategoryIds, setSelectedCategoryIds] = useState<(string | number)[]>([])
@@ -71,6 +84,12 @@ export default function ProFilter() {
     const [minPrice, setMinPrice] = useState('')
     const [maxPrice, setMaxPrice] = useState('')
     const [currentPage, setCurrentPage] = useState(1)
+    const [previousQuery, setPreviousQuery] = useState(query)
+
+    if (query !== previousQuery) {
+        setPreviousQuery(query)
+        setCurrentPage(1)
+    }
 
     const handleToggleCategory = (id: string | number) => {
         setSelectedCategoryIds((prev) =>
@@ -110,6 +129,7 @@ export default function ProFilter() {
         setCurrentPage(1)
     }
     const filteredProducts = products.filter((product) => {
+        const matchesSearch = normalizeSearch(product.name).includes(keyword)
         const matchesCategory = selectedCategoryIds.length === 0
             || (product.category != null && selectedCategoryIds.some((id) => String(id) === String(product.category)))
         const matchesBrand = selectedBrandIds.length === 0
@@ -132,7 +152,7 @@ export default function ProFilter() {
             if (id === 18) return rating >= 1
             return false
         })
-        return matchesCategory && matchesBrand && matchesPricePreset && matchesMinPrice && matchesMaxPrice && matchesRating
+        return matchesSearch && matchesCategory && matchesBrand && matchesPricePreset && matchesMinPrice && matchesMaxPrice && matchesRating
     })
 
     const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE))
@@ -220,21 +240,40 @@ export default function ProFilter() {
                 </div>
             </div>
 
-            <div className="content-area">
+            <div className="content-area" aria-busy={status === 'idle' || status === 'loading'}>
                 <div className="content-header">
+                    {status === 'succeeded' && (
+                        <p className="product-search-results" role="status">
+                            {query ? <>Tìm thấy {filteredProducts.length} sản phẩm cho <strong>“{query}”</strong></> : `${filteredProducts.length} sản phẩm`}
+                        </p>
+                    )}
                     <div className="select-feature">
                         <span className="select-label">Sắp xếp:</span>
                         <SelectSort content={selectSort} />
                     </div>
                 </div>
-                <ProListFilter products={paginatedProducts} />
-                <Pagination
-                    currentPage={safePage}
-                    totalPages={totalPages}
-                    onPageChange={(page) => {
-                        setCurrentPage(page)
-                    }}
-                />
+                {status === 'idle' || status === 'loading' ? (
+                    <p className="product-search-state" role="status">Đang tải sản phẩm...</p>
+                ) : status === 'failed' ? (
+                    <div className="product-search-state" role="alert">
+                        <p>{error || 'Không thể tải sản phẩm. Vui lòng thử lại.'}</p>
+                        <button type="button" onClick={() => dispatch(loadProducts())}>Thử lại</button>
+                    </div>
+                ) : filteredProducts.length === 0 ? (
+                    <div className="product-search-state" role="status">
+                        <p>Không tìm thấy sản phẩm phù hợp.</p>
+                        <span>Bạn thử từ khóa khác hoặc đặt lại bộ lọc nhé.</span>
+                    </div>
+                ) : (
+                    <>
+                        <ProListFilter products={paginatedProducts} />
+                        <Pagination
+                            currentPage={safePage}
+                            totalPages={totalPages}
+                            onPageChange={setCurrentPage}
+                        />
+                    </>
+                )}
             </div>
         </div>
     );
