@@ -122,6 +122,20 @@
   font-size: 14px;
 }
 
+.product-reviews-error {
+  margin: 0;
+  color: #a24436;
+  font-size: 14px;
+}
+
+.product-reviews-error button {
+  border: 0;
+  background: transparent;
+  color: #50644f;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .product-review-card {
   padding: 20px;
   border: 1px solid #eeede9;

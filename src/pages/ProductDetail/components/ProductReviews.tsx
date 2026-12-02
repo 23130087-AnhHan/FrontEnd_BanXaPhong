@@ -10,6 +10,7 @@ interface Props {
   productId: string
   reviewCount: number
   rating: number
+  onReviewSubmitted?: (rating: number, reviewCount: number) => void
 }
 
 function getInitials(name: string) {
@@ -26,10 +27,13 @@ function formatDate(dateString: string) {
   return date.toLocaleDateString('vi-VN')
 }
 
-export default function ProductReviews({ productId, reviewCount, rating }: Props) {
+export default function ProductReviews({ productId, reviewCount, rating, onReviewSubmitted }: Props) {
   const [reviews, setReviews] = useState<ReviewData[]>([])
   const [selectedFilter, setSelectedFilter] = useState('all')
   const [previewImage, setPreviewImage] = useState<string | null>(null)
+  const [reviewError, setReviewError] = useState('')
+  const [isLoading, setIsLoading] = useState(true)
+  const [reload, setReload] = useState(0)
   const [isReviewFormOpen, setIsReviewFormOpen] = useState(false)
   const writeReviewButton = useRef<HTMLButtonElement>(null)
 
@@ -40,8 +44,20 @@ export default function ProductReviews({ productId, reviewCount, rating }: Props
 
   useEffect(() => {
     if (!productId) return
-    fetchProductReviews(productId).then(setReviews)
-  }, [productId])
+    let active = true
+    fetchProductReviews(productId)
+      .then((loadedReviews) => {
+        if (!active) return
+        setReviews(loadedReviews)
+        setReviewError('')
+        const count = loadedReviews.length
+        const average = count ? loadedReviews.reduce((sum, review) => sum + review.rating, 0) / count : 0
+        onReviewSubmitted?.(Math.round(average * 100) / 100, count)
+      })
+      .catch(() => { if (active) setReviewError('Không tải được đánh giá sản phẩm. Vui lòng thử lại.') })
+      .finally(() => { if (active) setIsLoading(false) })
+    return () => { active = false }
+  }, [productId, reload, onReviewSubmitted])
 
   useEffect(() => {
     if (!previewImage) return
@@ -96,7 +112,9 @@ export default function ProductReviews({ productId, reviewCount, rating }: Props
       </div>
 
       <div className="product-reviews-list">
-        {filtered.length === 0 && <p className="product-reviews-empty">Chưa có đánh giá nào.</p>}
+        {isLoading && <p className="product-reviews-empty" role="status">Đang tải đánh giá...</p>}
+        {reviewError && <p className="product-reviews-error" role="alert">{reviewError} <button type="button" onClick={() => setReload((value) => value + 1)}>Thử lại</button></p>}
+        {!isLoading && !reviewError && filtered.length === 0 && <p className="product-reviews-empty">Chưa có đánh giá nào.</p>}
         {filtered.map((r) => (
           <article key={r.id} className="product-review-card">
             <div className="product-review-header">

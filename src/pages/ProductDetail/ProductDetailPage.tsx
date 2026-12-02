@@ -9,7 +9,7 @@ import './ProductDetailPage.css'
 
 export default function ProductDetailPage() {
   const { productId } = useParams<{ productId: string }>()
-  const { product, images, variants, loading, error } = useProductDetail(productId)
+  const { product, images, variants, loading, error, updateProductRating } = useProductDetail(productId)
 
   if (loading) return <div className="product-detail-page"><p>Đang tải...</p></div>
   if (error || !product) return <div className="product-detail-page"><p>{error || 'Không tìm thấy sản phẩm.'}</p></div>
@@ -31,7 +31,7 @@ export default function ProductDetailPage() {
           <ProductInfo product={product} variants={variants} primaryImage={primaryImage} />
         </div>
         <ProductDescription description={product.description} />
-        <ProductReviews key={product.id} productId={product.id} reviewCount={product.reviewCount} rating={product.rating} />
+        <ProductReviews key={product.id} productId={product.id} reviewCount={product.reviewCount} rating={product.rating} onReviewSubmitted={updateProductRating} />
         <ProductSuggestions currentProductId={product.id} categoryId={product.categoryId} />
       </div>
     </div>
