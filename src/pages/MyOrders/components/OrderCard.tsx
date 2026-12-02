@@ -14,6 +14,7 @@ export interface Order {
   quantity: number
   total: string
   update: string
+  isReviewed?: boolean
   shippingFee?: number
   paymentMethod?: string
   paymentStatus?: string
@@ -102,7 +103,7 @@ export default function OrderCard({ order }: OrderCardProps) {
             )}
 
             {order.status === 'delivered' && (
-              <Link to="/tai-khoan/don-hang/review" state={{ order }}>Đánh giá</Link>
+              <Link to={'/tai-khoan/don-hang/review/' + encodeURIComponent(order.id)}>{order.isReviewed ? 'Xem đánh giá' : 'Đánh giá'}</Link>
             )}
 
             {order.status === "delivered" && (

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { fetchProductDetail, fetchProductImages, fetchProductVariants } from '../api/productApi'
 import type { ProductDetailData, ProductImageData, ProductVariantData } from '../api/productApi'
 
@@ -28,5 +28,9 @@ export function useProductDetail(productId?: string) {
     })
   }, [productId])
 
-  return { product, images, variants, loading, error }
+  const updateProductRating = useCallback((rating: number, reviewCount: number) => {
+    setProduct((currentProduct) => currentProduct && (currentProduct.rating !== rating || currentProduct.reviewCount !== reviewCount) ? { ...currentProduct, rating, reviewCount } : currentProduct)
+  }, [])
+
+  return { product, images, variants, loading, error, updateProductRating }
 }

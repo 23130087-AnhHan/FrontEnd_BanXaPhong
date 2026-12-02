@@ -61,6 +61,7 @@ export const router = createBrowserRouter([
           { path: 'don-hang/cancel', element: <CancelOrderPage /> },
           { path: 'don-hang/cancel/:orderId', element: <CancelOrderPage /> },
           { path: 'don-hang/review', element: <OrderReviewPage /> },
+          { path: 'don-hang/review/:orderId', element: <OrderReviewPage /> },
           { path: 'doi-mat-khau', element: <ChangePasswordPage /> },
           { path: 'dia-chi', element: <AddressBookPage /> },
           { path: 'dia-chi/them-moi', element: <AddAddressPage /> },

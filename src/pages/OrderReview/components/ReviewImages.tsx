@@ -12,10 +12,11 @@ interface ReviewImage {
 interface ReviewImagesProps {
   productIndex: number
   inputName?: string
+  disabled?: boolean
   onUploadingChange?: (isUploading: boolean) => void
 }
 
-export default function ReviewImages({ productIndex, inputName = 'images', onUploadingChange }: ReviewImagesProps) {
+export default function ReviewImages({ productIndex, inputName = 'images', disabled = false, onUploadingChange }: ReviewImagesProps) {
   const [images, setImages] = useState<ReviewImage[]>([])
   const [pendingImages, setPendingImages] = useState<ReviewImage[]>([])
   const [isUploading, setIsUploading] = useState(false)
@@ -34,7 +35,7 @@ export default function ReviewImages({ productIndex, inputName = 'images', onUpl
   async function handleChooseImages(event: ChangeEvent<HTMLInputElement>) {
     const selectedFiles = Array.from(event.target.files ?? [])
     event.target.value = ''
-    if (selectedFiles.length === 0 || uploadController.current) return
+    if (disabled || selectedFiles.length === 0 || uploadController.current) return
 
     if (images.length + selectedFiles.length > 5) {
       setError('Bạn chỉ có thể thêm tối đa 5 ảnh cho mỗi sản phẩm.')
@@ -96,6 +97,7 @@ export default function ReviewImages({ productIndex, inputName = 'images', onUpl
   }
 
   function handleRemoveImage(imageUrl: string) {
+    if (disabled) return
     setImages((currentImages) => currentImages.filter((image) => image.url !== imageUrl))
   }
 
@@ -111,7 +113,7 @@ export default function ReviewImages({ productIndex, inputName = 'images', onUpl
           <div className="review-image-preview" key={image.url}>
             <img src={image.url} alt={'Ảnh đánh giá: ' + image.name} />
             <input type="hidden" name={inputName} value={image.url} />
-            <button type="button" onClick={() => handleRemoveImage(image.url)} aria-label={'Xoá ảnh ' + image.name}><Icon icon={faXmark} /></button>
+            <button type="button" disabled={disabled} onClick={() => handleRemoveImage(image.url)} aria-label={'Xoá ảnh ' + image.name}><Icon icon={faXmark} /></button>
           </div>
         ))}
 
@@ -126,7 +128,7 @@ export default function ReviewImages({ productIndex, inputName = 'images', onUpl
           <label className="review-image-upload">
             <Icon icon={faCamera} />
             <span>{isUploading ? 'Đang tải...' : 'Thêm ảnh'}</span>
-            <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={isUploading} onChange={handleChooseImages} aria-label="Thêm ảnh đánh giá sản phẩm" aria-describedby={hintId} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={isUploading || disabled} onChange={handleChooseImages} aria-label="Thêm ảnh đánh giá sản phẩm" aria-describedby={hintId} />
           </label>
         )}
       </div>

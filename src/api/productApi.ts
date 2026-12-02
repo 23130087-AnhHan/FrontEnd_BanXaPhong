@@ -56,6 +56,8 @@ export async function fetchProductVariants(productId: string): Promise<ProductVa
 export interface ReviewData {
   id: string
   userId: string | null
+  orderId?: string
+  orderItemId?: string
   productId: string
   authorName: string
   rating: number
@@ -66,8 +68,8 @@ export interface ReviewData {
 }
 
 export async function fetchProductReviews(productId: string): Promise<ReviewData[]> {
-  const res = await fetch(`${API_URL}/reviews?productId=${productId}`)
-  if (!res.ok) return []
+  const res = await fetch(`${API_URL}/reviews?productId=${encodeURIComponent(productId)}`)
+  if (!res.ok) throw new Error('Không tải được đánh giá sản phẩm. Vui lòng thử lại.')
   const reviews: ReviewData[] = await res.json()
   return reviews.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 }

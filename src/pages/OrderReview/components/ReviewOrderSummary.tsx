@@ -1,10 +1,10 @@
-import { faCircleCheck } from '@fortawesome/free-regular-svg-icons'
 import Icon from '../../../components/Icon'
-import type { Order } from '../../MyOrders/components/OrderCard'
+import { faCircleCheck } from '@fortawesome/free-regular-svg-icons'
+import type { AccountOrder } from '../../../api/orderApi'
 import './ReviewOrderSummary.css'
 
 interface ReviewOrderSummaryProps {
-  order: Order
+  order: AccountOrder
 }
 
 export default function ReviewOrderSummary({ order }: ReviewOrderSummaryProps) {
@@ -13,7 +13,7 @@ export default function ReviewOrderSummary({ order }: ReviewOrderSummaryProps) {
       <h2>Thông tin đơn hàng</h2>
       <div className="review-order-number">
         <strong>#{order.id}</strong>
-        <span><Icon icon={faCircleCheck} />Đã giao</span>
+        <span><Icon icon={faCircleCheck} />{order.status === 'delivered' ? 'Đã giao' : order.update}</span>
       </div>
 
       <dl className="review-order-details">

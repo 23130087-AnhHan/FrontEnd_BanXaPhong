@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { faStar } from '@fortawesome/free-solid-svg-icons'
+import { Link } from 'react-router-dom'
+import { faCircleCheck, faStar } from '@fortawesome/free-solid-svg-icons'
 import Icon from '../../../components/Icon'
-import type { Order } from '../../MyOrders/components/OrderCard'
+import type { AccountOrderProduct } from '../../../api/orderApi'
 import ReviewImages from './ReviewImages'
 import './ProductReviewCard.css'
 
 interface ProductReviewCardProps {
-  product: Order['products'][number]
+  product: AccountOrderProduct
   productIndex: number
+  disabled?: boolean
   onUploadingChange?: (productIndex: number, isUploading: boolean) => void
 }
 
@@ -22,47 +24,77 @@ const ratingLabels = [
 
 const defaultProductImage = 'https://img5.thuthuatphanmem.vn/uploads/2021/12/29/anh-trai-sau-rieng_042725668.jpg'
 
-export default function ProductReviewCard({ product, productIndex, onUploadingChange }: ProductReviewCardProps) {
+export default function ProductReviewCard({ product, productIndex, disabled = false, onUploadingChange }: ProductReviewCardProps) {
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
   const titleId = 'review-product-title-' + productIndex
   const commentId = 'review-comment-' + productIndex
+  const existingReview = product.review
 
   return (
     <article className="order-review-panel review-product-card" aria-labelledby={titleId}>
       <div className="review-product-heading">
         <img src={product.image || defaultProductImage} alt="" width={72} height={72} />
-        <div>
-          <h2 id={titleId}>{product.name}</h2>
+        <div className="review-product-info">
+          <h2 id={titleId}><Link to={'/products/' + encodeURIComponent(product.productId)}>{product.name}</Link></h2>
           <p>{product.weight ? 'Phân loại: ' + product.weight + ' - ' : ''}Số lượng: {product.quantity}</p>
           <strong>{product.price}</strong>
         </div>
+        {existingReview && (
+          <span className="review-product-done"><Icon icon={faCircleCheck} />Đã đánh giá</span>
+        )}
       </div>
 
-      <fieldset className="review-product-rating">
-        <legend>Chất lượng sản phẩm <span aria-hidden="true">*</span></legend>
-        <div className="review-product-rating-row">
-          <div className="review-product-stars">
-            {[1, 2, 3, 4, 5].map((star) => (
-              <label key={star} className={'review-star-option' + (star <= rating ? ' active' : '')} title={star + ' sao'}>
-                <input type="radio" name={'productRating-' + productIndex} value={star} aria-label={star + ' sao'} checked={rating === star} onChange={() => setRating(star)} required />
-                <Icon icon={faStar} />
-              </label>
-            ))}
+      {existingReview ? (
+        <div className="review-product-submitted">
+          <div className="review-submitted-meta">
+            <span className="review-submitted-stars" aria-label={existingReview.rating + ' trên 5 sao'}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Icon key={star} icon={faStar} className={star <= existingReview.rating ? 'active' : 'empty'} />
+              ))}
+            </span>
+            <span className="review-rating-label selected">{ratingLabels[existingReview.rating]}</span>
+            <span className="review-submitted-date">{new Date(existingReview.createdAt).toLocaleDateString('vi-VN')}</span>
           </div>
-          <span className={rating > 0 ? 'review-rating-label selected' : 'review-rating-label'}>{ratingLabels[rating]}</span>
+          <p className="review-submitted-comment">{existingReview.comment || 'Không có nhận xét.'}</p>
+          {existingReview.images && existingReview.images.length > 0 && (
+            <div className="review-submitted-images">
+              {existingReview.images.map((imageUrl, imageIndex) => (
+                <a key={imageUrl + '-' + imageIndex} href={imageUrl} target="_blank" rel="noreferrer" aria-label={'Xem ảnh đánh giá ' + (imageIndex + 1)}>
+                  <img src={imageUrl} alt={'Ảnh đánh giá ' + (imageIndex + 1)} />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
-      </fieldset>
+      ) : (
+        <>
+          <fieldset className="review-product-rating" disabled={disabled}>
+            <legend>Chất lượng sản phẩm <span aria-hidden="true">*</span></legend>
+            <div className="review-product-rating-row">
+              <div className="review-product-stars">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <label key={star} className={'review-star-option' + (star <= rating ? ' active' : '')} title={star + ' sao'}>
+                    <input type="radio" name={'productRating-' + productIndex} value={star} aria-label={star + ' sao'} checked={rating === star} onChange={() => setRating(star)} required />
+                    <Icon icon={faStar} />
+                  </label>
+                ))}
+              </div>
+              <span className={rating > 0 ? 'review-rating-label selected' : 'review-rating-label'}>{ratingLabels[rating]}</span>
+            </div>
+          </fieldset>
 
-      <div className="review-product-comment">
-        <label htmlFor={commentId}>Nhận xét của bạn</label>
-        <textarea id={commentId} name={'productComment-' + productIndex} rows={4} maxLength={500} value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Bạn cảm thấy sản phẩm thế nào? Hãy chia sẻ về mùi hương, độ tạo bọt hoặc cảm giác sau khi dùng." aria-describedby={commentId + '-hint'} />
-        <div className="review-comment-hint" id={commentId + '-hint'}>
-          <span>Chia sẻ cảm nhận thực tế sau khi sử dụng.</span>
-          <span>{comment.length}/500</span>
-        </div>
-      </div>
-      <ReviewImages productIndex={productIndex} inputName={'productImages-' + productIndex} onUploadingChange={(isUploading) => onUploadingChange?.(productIndex, isUploading)} />
+          <div className="review-product-comment">
+            <label htmlFor={commentId}>Nhận xét của bạn</label>
+            <textarea id={commentId} name={'productComment-' + productIndex} rows={4} maxLength={500} value={comment} onChange={(event) => setComment(event.target.value)} disabled={disabled} placeholder="Bạn cảm thấy sản phẩm thế nào? Hãy chia sẻ về mùi hương, độ tạo bọt hoặc cảm giác sau khi dùng." aria-describedby={commentId + '-hint'} />
+            <div className="review-comment-hint" id={commentId + '-hint'}>
+              <span>Chia sẻ cảm nhận thực tế sau khi sử dụng.</span>
+              <span>{comment.length}/500</span>
+            </div>
+          </div>
+          <ReviewImages productIndex={productIndex} inputName={'productImages-' + productIndex} disabled={disabled} onUploadingChange={(isUploading) => onUploadingChange?.(productIndex, isUploading)} />
+        </>
+      )}
     </article>
   )
 }
