@@ -7,6 +7,7 @@ import { layNguoiDungHienTai } from '../../api/authApi'
 import { finalizeVnpay, getVnpayCheckout, getVnpayStatus, openVnpay, retryVnpay, verifyVnpayReturn, PaymentRequestError } from '../../api/paymentApi'
 import type { PaymentResult } from '../../api/paymentApi'
 import { clearCheckoutDraft, readCheckoutDraft } from '../Checkout/checkoutStorage'
+import { clearVoucherSelection } from '../../hooks/useVoucherSelection'
 import './PaymentResultPage.css'
 
 export default function PaymentResultPage() {
@@ -52,7 +53,10 @@ export default function PaymentResultPage() {
           try { incomplete = (await finalizeVnpay(data.orderId, controller.signal)).incomplete } catch {}
           if (!active) return
           const user = layNguoiDungHienTai()
-          if (user && data.checkoutId && readCheckoutDraft(user.id).checkoutId === data.checkoutId) clearCheckoutDraft(user.id)
+          if (user && data.checkoutId && readCheckoutDraft(user.id).checkoutId === data.checkoutId) {
+            clearCheckoutDraft(user.id)
+            clearVoucherSelection(user.id)
+          }
           dispatch(loadCart())
           if (active) navigate('/dat-hang-thanh-cong/' + encodeURIComponent(data.orderId), { replace: true, state: { cartCleanupFailed: incomplete } })
           return

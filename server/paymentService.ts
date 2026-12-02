@@ -4,6 +4,7 @@ import { signedParams, verifyCallback, vnpayDate, isRetryable } from './vnpay.ts
 import { createCheckoutOrder, cleanupOrderCart, findCheckout } from '../shared/orderService.ts'
 import { filterBy, CHECKOUT_SHIPPING_FEE } from '../shared/checkout.ts'
 import type { CheckoutInput, CheckoutContext, OrderItem, OrderRecord, PaymentAttempt } from '../shared/checkout.ts'
+import { resolveVouchers } from '../shared/voucherService.ts'
 
 export class PaymentUnavailableError extends Error {}
 
@@ -108,7 +109,13 @@ export async function createPayment(orderId: string, userId: string, ipAddress: 
   if (order.status !== 'pending') throw new Error('Đơn hàng này không còn chờ thanh toán.')
   const items = await dbRequest<OrderItem[]>('/orderItems' + filterBy('orderId', order.id))
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
-  if (!items.length || items.some((item) => !Number.isInteger(item.quantity) || item.quantity < 1 || !Number.isSafeInteger(item.unitPrice) || item.unitPrice < 0) || subtotal !== order.subtotal || order.shippingFee !== CHECKOUT_SHIPPING_FEE || order.discount !== 0 || subtotal + order.shippingFee !== order.totalAmount || !Number.isSafeInteger(order.totalAmount * 100) || order.totalAmount <= 0 || order.totalAmount * 100 > 999999999999) {
+  const vouchers = order.vouchers ?? []
+  if (!Array.isArray(vouchers) || vouchers.length > 2 || vouchers.some((voucher) => !['order', 'shipping'].includes(voucher.scope) || !voucher.claimId || !voucher.voucherId || !voucher.code || !Number.isSafeInteger(voucher.amount) || voucher.amount < 0) || new Set(vouchers.map((voucher) => voucher.scope)).size !== vouchers.length) {
+    throw new Error('Mã ưu đãi trong đơn hàng không hợp lệ.')
+  }
+  const discount = vouchers.find((voucher) => voucher.scope === 'order')?.amount ?? 0
+  const shippingDiscount = vouchers.find((voucher) => voucher.scope === 'shipping')?.amount ?? 0
+  if (!items.length || items.some((item) => !Number.isInteger(item.quantity) || item.quantity < 1 || !Number.isSafeInteger(item.unitPrice) || item.unitPrice < 0) || subtotal !== order.subtotal || order.shippingFee !== CHECKOUT_SHIPPING_FEE || order.discount !== discount || (order.shippingDiscount ?? 0) !== shippingDiscount || discount > subtotal || shippingDiscount > order.shippingFee || subtotal - discount + order.shippingFee - shippingDiscount !== order.totalAmount || !Number.isSafeInteger(order.totalAmount * 100) || order.totalAmount <= 0 || order.totalAmount * 100 > 999999999999) {
     throw new Error('Số tiền hoặc sản phẩm trong đơn hàng không hợp lệ.')
   }
   const attempts = order.vnpayAttempts || []
@@ -118,8 +125,13 @@ export async function createPayment(orderId: string, userId: string, ipAddress: 
     matchAttempt(order, params)
     if (previous?.txnRef !== params.vnp_TxnRef || !isRetryable(params)) throw new Error('Giao dịch đang chờ xác nhận. Vui lòng kiểm tra kết quả trước khi thanh toán lại.')
   } else if (previous?.status === 'pending') {
+    if (previous.amount !== order.totalAmount) throw new Error('Số tiền của giao dịch đang chờ không khớp đơn hàng.')
     if (Date.parse(previous.expiresAt) > Date.now()) return { orderId: order.id, paymentUrl: previous.paymentUrl }
     throw new Error('Giao dịch đã hết hạn và đang chờ đối soát. Vui lòng kiểm tra lại kết quả thanh toán.')
+  }
+  const checked = await resolveVouchers(vouchers.map((voucher) => voucher.claimId), subtotal, order.shippingFee, orderContext(userId), order.id)
+  if (checked.some((voucher) => !vouchers.some((saved) => saved.claimId === voucher.claimId && saved.voucherId === voucher.voucherId && saved.scope === voucher.scope && saved.code === voucher.code && saved.amount === voucher.amount))) {
+    throw new Error('Điều kiện mã ưu đãi đã thay đổi. Vui lòng tạo lại đơn hàng.')
   }
   const now = new Date()
   const expiresAt = new Date(now.getTime() + 15 * 60 * 1000)
@@ -146,6 +158,9 @@ export async function startPayment(input: CheckoutInput, userId: string, ipAddre
     if (items.length !== input.items.length || !input.items.every((item) => items.some((saved) => saved.cartItemId === item.id && saved.quantity === item.quantity && saved.unitPrice === item.price && saved.productId === String(item.productId)))) {
       throw new Error('Đơn chờ thanh toán đã có thông tin khác. Vui lòng kiểm tra đơn trong lịch sử.')
     }
+    const expected = input.voucherClaimIds ?? []
+    const saved = order.vouchers?.map((voucher) => voucher.claimId) ?? []
+    if (!Array.isArray(expected) || expected.length !== saved.length || !expected.every((id) => saved.includes(id))) throw new Error('Mã ưu đãi khác với đơn chờ thanh toán. Vui lòng kiểm tra lại đơn hàng.')
   }
   return createPayment(order.id, userId, ipAddress)
 }

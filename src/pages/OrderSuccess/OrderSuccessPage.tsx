@@ -9,6 +9,7 @@ import { cleanupCodCart, getCodCheckout } from '../../api/checkoutApi'
 import { finalizeVnpay } from '../../api/paymentApi'
 import { currentUserId } from '../../api/accountApi'
 import { clearCheckoutDraft, readCheckoutDraft } from '../Checkout/checkoutStorage'
+import { clearVoucherSelection } from '../../hooks/useVoucherSelection'
 import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck'
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons/faArrowRight'
 import Icon from '../../components/Icon'
@@ -41,7 +42,10 @@ export default function OrderSuccessPage() {
         return
       }
       setOrder(data)
-      if (data.checkoutId && readCheckoutDraft(data.userId).checkoutId === data.checkoutId) clearCheckoutDraft(data.userId)
+      if (data.checkoutId && readCheckoutDraft(data.userId).checkoutId === data.checkoutId) {
+        clearCheckoutDraft(data.userId)
+        clearVoucherSelection(data.userId)
+      }
     }).catch((error: unknown) => {
       if (active) setError(error instanceof Error ? error.message : 'Chưa tải được đơn hàng.')
     }).finally(() => { if (active) setLoading(false) })
