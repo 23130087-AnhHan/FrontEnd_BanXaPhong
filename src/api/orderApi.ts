@@ -2,14 +2,29 @@ import { accountFilter, accountRequest, currentUserId } from './accountApi'
 import type { OrderItem, OrderRecord } from '../../shared/checkout.ts'
 export type { OrderItem, OrderRecord } from '../../shared/checkout.ts'
 import { fetchProductsWithImages } from './productApi'
-import type { ProductVariantData } from './productApi'
+import type { ProductVariantData, ReviewData } from './productApi'
+
+export interface AccountOrderProduct {
+  id: string
+  productId: string
+  variantId: string
+  weightGrams?: number
+  name: string
+  image: string
+  weight: string
+  quantity: number
+  price: string
+  total: string
+  review?: ReviewData
+}
 
 export interface AccountOrder extends OrderRecord {
   date: string
   quantity: number
   total: string
   update: string
-  products: { id: string; name: string; image: string; weight: string; quantity: number; price: string; total: string }[]
+  isReviewed?: boolean
+  products: AccountOrderProduct[]
 }
 
 
@@ -64,24 +79,33 @@ export async function cancelOrder(id: string, input: CancelOrderInput): Promise<
 
 async function addOrderProducts(orders: OrderRecord[]): Promise<AccountOrder[]> {
   if (orders.length === 0) return []
-  const [items, products, variants] = await Promise.all([
-    accountRequest<OrderItem[]>('/orderItems' + accountFilter('orderId', orders.map((order) => order.id))),
+  const orderIds = orders.map((order) => order.id)
+  const [items, products, variants, reviews] = await Promise.all([
+    accountRequest<OrderItem[]>('/orderItems' + accountFilter('orderId', orderIds)),
     fetchProductsWithImages(),
     accountRequest<ProductVariantData[]>('/productVariants'),
+    accountRequest<ReviewData[]>('/reviews' + accountFilter('orderId', orderIds)),
   ])
   return orders.map((order) => {
     const orderItems = items.filter((item) => item.orderId === order.id)
+    const orderProducts: AccountOrderProduct[] = orderItems.map((item) => {
+      const product = products.find((product) => String(product.id) === item.productId)
+      const variant = variants.find((variant) => variant.id === item.variantId)
+      const review = reviews.find((review) => {
+        if (review.userId !== order.userId || review.orderId !== order.id || review.productId !== item.productId) return false
+        if (review.orderItemId) return review.orderItemId === item.id
+        return true
+      })
+      return { id: item.id, productId: item.productId, variantId: item.variantId, weightGrams: variant?.weightGrams, name: product?.name ?? 'Sản phẩm không còn trong danh mục', image: product?.image ?? '', weight: variant && variant.weightGrams > 0 ? variant.weightGrams + 'g' : '', quantity: item.quantity, price: formatMoney(item.unitPrice), total: formatMoney(item.unitPrice * item.quantity), review }
+    })
     return {
       ...order,
       date: new Date(order.createdAt).toLocaleDateString('vi-VN'),
       quantity: orderItems.reduce((sum, item) => sum + item.quantity, 0),
       total: formatMoney(order.totalAmount),
       update: order.status === 'cancelled' && order.cancelReason ? 'Đã huỷ: ' + order.cancelReason : orderStatusLabels[order.status],
-      products: orderItems.map((item) => {
-        const product = products.find((product) => String(product.id) === item.productId)
-        const variant = variants.find((variant) => variant.id === item.variantId)
-        return { id: item.id, name: product?.name ?? 'Sản phẩm không còn trong danh mục', image: product?.image ?? '', weight: variant && variant.weightGrams > 0 ? variant.weightGrams + 'g' : '', quantity: item.quantity, price: formatMoney(item.unitPrice), total: formatMoney(item.unitPrice * item.quantity) }
-      }),
+      isReviewed: orderProducts.length > 0 && orderProducts.every((product) => Boolean(product.review)),
+      products: orderProducts,
     }
   })
 }
