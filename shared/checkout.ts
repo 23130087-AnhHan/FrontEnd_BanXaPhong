@@ -1,3 +1,5 @@
+import type { AppliedVoucher } from './vouchers.ts'
+
 export type PaymentMethod = 'cod' | 'vnpay'
 
 export interface CartItem {
@@ -45,6 +47,8 @@ export interface OrderRecord {
   subtotal: number
   shippingFee: number
   discount: number
+  shippingDiscount?: number
+  vouchers?: AppliedVoucher[]
   totalAmount: number
   note: string | null
   cancelReason?: string | null
@@ -77,6 +81,7 @@ export interface CheckoutInput {
   shippingAddress: ShippingAddress & { email: string }
   addressId: string
   note: string
+  voucherClaimIds?: string[]
 }
 
 export interface CheckoutContext {

@@ -1,5 +1,6 @@
 import { CHECKOUT_SHIPPING_FEE, filterBy } from './checkout.ts'
 import type { CartItem, CheckoutContext, CheckoutInput, CheckoutVariant, OrderItem, OrderRecord, PaymentMethod } from './checkout.ts'
+import { resolveVouchers } from './voucherService.ts'
 
 export async function findCheckout(checkoutId: string, method: PaymentMethod, context: CheckoutContext) {
   const { userId, request, checkUser } = context
@@ -57,12 +58,16 @@ export async function createCheckoutOrder(input: CheckoutInput, method: PaymentM
   })
   const now = new Date().toISOString()
   const subtotal = orderItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
+  const vouchers = await resolveVouchers(input.voucherClaimIds, subtotal, CHECKOUT_SHIPPING_FEE, context, existing?.id)
+  const discount = vouchers.find((voucher) => voucher.scope === 'order')?.amount ?? 0
+  const shippingDiscount = vouchers.find((voucher) => voucher.scope === 'shipping')?.amount ?? 0
   const order = {
     userId, checkoutId: input.checkoutId, checkoutStatus: 'creating' as const,
     addressId: addresses.some((address) => address.id === input.addressId && address.userId === userId) ? input.addressId : null,
     voucherId: null, shippingAddress, status: 'pending' as const, paymentMethod: method, paymentStatus: 'unpaid',
     shippingMethod: 'standard', shippingCarrier: null, trackingCode: null, estimatedDeliveryAt: null,
-    subtotal, shippingFee: CHECKOUT_SHIPPING_FEE, discount: 0, totalAmount: subtotal + CHECKOUT_SHIPPING_FEE,
+    subtotal, shippingFee: CHECKOUT_SHIPPING_FEE, discount, shippingDiscount, vouchers,
+    totalAmount: subtotal - discount + CHECKOUT_SHIPPING_FEE - shippingDiscount,
     note: input.note.trim().slice(0, 1000) || null, cancelReason: null, cancelNote: null, cancelledAt: null, createdAt: now, updatedAt: now,
   }
   try {

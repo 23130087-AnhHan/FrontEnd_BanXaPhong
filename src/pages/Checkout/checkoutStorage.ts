@@ -9,6 +9,7 @@ export interface CheckoutDraft {
   paymentMethod: PaymentMethod
   note: string
   checkoutId?: string
+  checkoutKey?: string
 }
 
 export function readCheckoutDraft(userId: string): CheckoutDraft {
@@ -18,7 +19,7 @@ export function readCheckoutDraft(userId: string): CheckoutDraft {
     const fields: (keyof ShippingDetails)[] = ['receiverName', 'receiverPhone', 'email', 'province', 'district', 'ward', 'detailAddress']
     if (!draft || !Array.isArray(draft.cartItemIds) || !draft.cartItemIds.every((id) => typeof id === 'string') || typeof draft.addressId !== 'string' || typeof draft.note !== 'string' || !['vnpay', 'cod'].includes(draft.paymentMethod)) return empty
     if (draft.shipping !== null && (!draft.shipping || !fields.every((field) => typeof draft.shipping?.[field] === 'string'))) return empty
-    return { cartItemIds: [...new Set(draft.cartItemIds)], shipping: draft.shipping, addressId: draft.addressId, paymentMethod: draft.paymentMethod, note: draft.note, checkoutId: typeof draft.checkoutId === 'string' ? draft.checkoutId : undefined }
+    return { cartItemIds: [...new Set(draft.cartItemIds)], shipping: draft.shipping, addressId: draft.addressId, paymentMethod: draft.paymentMethod, note: draft.note, checkoutId: typeof draft.checkoutId === 'string' ? draft.checkoutId : undefined, checkoutKey: typeof draft.checkoutKey === 'string' ? draft.checkoutKey : undefined }
   } catch {
     return empty
   }

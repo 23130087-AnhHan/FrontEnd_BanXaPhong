@@ -16,6 +16,7 @@ import { getAddresses, getProfile } from '../../api/accountApi'
 import type { Address } from '../../api/accountApi'
 import CheckoutMethods from './components/CheckoutMethods'
 import CheckoutSummary from './components/CheckoutSummary'
+import useVoucherSelection, { clearVoucherSelection } from '../../hooks/useVoucherSelection'
 import './CheckoutPage.css'
 
 export default function CheckoutPage() {
@@ -36,6 +37,8 @@ export default function CheckoutPage() {
   const cartReady = status === 'succeeded' && cartUserId === userId
   const products = cartReady ? items.filter((item) => draft.cartItemIds.includes(item.id)) : []
   const shippingFee = CHECKOUT_SHIPPING_FEE
+  const subtotal = products.reduce((sum, product) => sum + product.price * product.quantity, 0)
+  const vouchers = useVoucherSelection(subtotal, shippingFee, cartReady && !saving)
   const [addresses, setAddresses] = useState<Address[]>([])
   const shipping = draft.shipping ?? {
     receiverName: '', receiverPhone: '', email: '', province: '', district: '', ward: '', detailAddress: '',
@@ -110,15 +113,16 @@ export default function CheckoutPage() {
 
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting.current || loading || error || saving || !cartReady || products.length === 0 || products.length !== draft.cartItemIds.length || layNguoiDungHienTai()?.id !== userId) return
+    if (submitting.current || loading || error || saving || vouchers.loading || vouchers.error || !cartReady || products.length === 0 || products.length !== draft.cartItemIds.length || layNguoiDungHienTai()?.id !== userId) return
     submitting.current = true
     setMessage('')
-    const checkoutId = draft.checkoutId || crypto.randomUUID()
-    const nextDraft = { ...draft, checkoutId }
+    const checkoutKey = JSON.stringify({ items: products.map(({ id, quantity, price }) => ({ id, quantity, price })), shipping, note: draft.note, method: draft.paymentMethod, vouchers: vouchers.selectedIds.slice().sort() })
+    const checkoutId = draft.checkoutId && draft.checkoutKey === checkoutKey ? draft.checkoutId : crypto.randomUUID()
+    const nextDraft = { ...draft, checkoutId, checkoutKey }
     setDraft(nextDraft)
     saveCheckoutDraft(userId, nextDraft)
     try {
-      const input = { checkoutId, items: products, shippingAddress: shipping, addressId: draft.addressId, note: draft.note }
+      const input = { checkoutId, items: products, shippingAddress: shipping, addressId: draft.addressId, note: draft.note, voucherClaimIds: vouchers.selectedIds }
       if (draft.paymentMethod === 'vnpay') {
         const result = await dispatch(checkoutVnpay(input)).unwrap()
         if (layNguoiDungHienTai()?.id !== userId) return
@@ -129,6 +133,7 @@ export default function CheckoutPage() {
       const result = await dispatch(checkoutCod(input)).unwrap()
       if (layNguoiDungHienTai()?.id !== userId) return
       clearCheckoutDraft(userId)
+      clearVoucherSelection(userId)
       navigate('/dat-hang-thanh-cong/' + encodeURIComponent(result.order.id), { replace: true, state: { cartCleanupFailed: result.incomplete } })
     } catch (error) {
       if (layNguoiDungHienTai()?.id === userId) setMessage(error instanceof Error ? error.message : (error as { message?: string })?.message || 'Chưa đặt được đơn hàng. Vui lòng thử lại.')
@@ -174,7 +179,7 @@ export default function CheckoutPage() {
                 Quay lại giỏ hàng
               </Link>
             </fieldset>
-            <CheckoutSummary products={products} shippingFee={shippingFee} busy={loading || !!error || saving || products.length !== draft.cartItemIds.length} submitting={saving} paymentMethod={draft.paymentMethod} message={message} />
+            <CheckoutSummary products={products} shippingFee={shippingFee} vouchers={vouchers} busy={loading || !!error || saving || products.length !== draft.cartItemIds.length} submitting={saving} paymentMethod={draft.paymentMethod} message={message} />
           </form>
         </>
       )}

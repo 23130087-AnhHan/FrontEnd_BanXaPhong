@@ -15,6 +15,8 @@ function readSelection(userId: string): Selection {
   return { userId, ids: [], notice: '' }
 }
 
+export type VoucherSelection = ReturnType<typeof useVoucherSelection>
+
 export function clearVoucherSelection(userId: string) {
   try { sessionStorage.removeItem(storageKey(userId)) } catch {}
 }
