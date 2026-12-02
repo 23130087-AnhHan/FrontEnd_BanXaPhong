@@ -103,8 +103,15 @@
     transform: scale(0.97);
 }
 
-.voucher-btn.copied {
-    background: #16a34a;
+.voucher-card[data-unavailable="true"] {
+    opacity: 0.65;
+}
+
+.voucher-btn:disabled {
+    background: #e8e9e3;
+    color: #576354;
+    cursor: default;
+    transform: none;
 }
 
 @media (max-width: 768px) {
