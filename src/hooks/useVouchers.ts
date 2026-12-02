@@ -24,7 +24,7 @@ export default function useVouchers() {
 
   useEffect(() => {
     let active = true
-    const request = userId ? getMyVouchers() : getVouchers().then((vouchers) => ({ ...empty, vouchers }))
+    const request = userId ? Promise.resolve().then(() => getMyVouchers(userId)) : getVouchers().then((vouchers) => ({ ...empty, vouchers }))
     request.then((data) => {
       if (active) setState({ userId, version, data, error: '' })
     }).catch((error: unknown) => {

@@ -3,18 +3,19 @@ import { getVoucherData } from '../../shared/voucherService.ts'
 import { voucherReason } from '../../shared/vouchers.ts'
 import type { UserVoucher, Voucher } from '../../shared/vouchers.ts'
 
-export function voucherContext() {
+export function voucherContext(expectedUserId = currentUserId()) {
   const userId = currentUserId()
+  if (userId !== expectedUserId) throw new Error('Tài khoản đã thay đổi. Vui lòng tải lại mã ưu đãi.')
   return { userId, request: accountRequest, checkUser: () => {
     if (currentUserId() !== userId) throw new Error('Tài khoản đã thay đổi. Vui lòng tải lại mã ưu đãi.')
   } }
 }
 
 export const getVouchers = () => accountRequest<Voucher[]>('/vouchers')
-export const getMyVouchers = () => getVoucherData(voucherContext())
+export const getMyVouchers = (userId = currentUserId()) => getVoucherData(voucherContext(userId))
 
-export async function receiveVoucher(voucherId: string): Promise<UserVoucher> {
-  const context = voucherContext()
+export async function receiveVoucher(voucherId: string, userId = currentUserId()): Promise<UserVoucher> {
+  const context = voucherContext(userId)
   async function receive() {
     const data = await getVoucherData(context)
     const previous = data.claims.find((claim) => claim.voucherId === voucherId)

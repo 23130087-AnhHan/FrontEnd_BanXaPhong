@@ -53,13 +53,13 @@ function usesVoucher(order: VoucherOrder) {
 }
 
 function holdsVoucher(order: VoucherOrder) {
-  return usesVoucher(order) || (order.status !== 'cancelled' && order.paymentMethod === 'vnpay' && order.paymentStatus !== 'failed')
+  return usesVoucher(order) || (order.paymentMethod === 'vnpay' && order.paymentStatus !== 'failed' && (order.status !== 'cancelled' || order.paymentStatus === 'pending'))
 }
 
 export function voucherReason(voucher: Voucher, orders: VoucherOrder[], claim?: UserVoucher, subtotal?: number, excludeOrderId?: string, now = Date.now()) {
   const related = orders.filter((order) => order.id !== excludeOrderId && order.vouchers?.some((item) => item.voucherId === voucher.id))
   if (claim) {
-    const own = related.filter((order) => order.userId === claim.userId && order.vouchers?.some((item) => item.claimId === claim.id))
+    const own = related.filter((order) => order.userId === claim.userId)
     if (own.some(usesVoucher)) return 'Bạn đã sử dụng mã này.'
     if (own.some(holdsVoucher)) return 'Mã đang được giữ cho một đơn chờ thanh toán.'
   }

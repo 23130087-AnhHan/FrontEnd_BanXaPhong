@@ -110,12 +110,17 @@ export async function createPayment(orderId: string, userId: string, ipAddress: 
   const items = await dbRequest<OrderItem[]>('/orderItems' + filterBy('orderId', order.id))
   const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
   const vouchers = order.vouchers ?? []
-  if (!Array.isArray(vouchers) || vouchers.length > 2 || vouchers.some((voucher) => !['order', 'shipping'].includes(voucher.scope) || !voucher.claimId || !voucher.voucherId || !voucher.code || !Number.isSafeInteger(voucher.amount) || voucher.amount < 0) || new Set(vouchers.map((voucher) => voucher.scope)).size !== vouchers.length) {
+  if (!Array.isArray(vouchers) || vouchers.length > 2 ||
+      vouchers.some((voucher) => !['order', 'shipping'].includes(voucher.scope) || !voucher.claimId || !voucher.voucherId || !voucher.code || !Number.isSafeInteger(voucher.amount) || voucher.amount < 0) ||
+      new Set(vouchers.map((voucher) => voucher.scope)).size !== vouchers.length) {
     throw new Error('Mã ưu đãi trong đơn hàng không hợp lệ.')
   }
   const discount = vouchers.find((voucher) => voucher.scope === 'order')?.amount ?? 0
   const shippingDiscount = vouchers.find((voucher) => voucher.scope === 'shipping')?.amount ?? 0
-  if (!items.length || items.some((item) => !Number.isInteger(item.quantity) || item.quantity < 1 || !Number.isSafeInteger(item.unitPrice) || item.unitPrice < 0) || subtotal !== order.subtotal || order.shippingFee !== CHECKOUT_SHIPPING_FEE || order.discount !== discount || (order.shippingDiscount ?? 0) !== shippingDiscount || discount > subtotal || shippingDiscount > order.shippingFee || subtotal - discount + order.shippingFee - shippingDiscount !== order.totalAmount || !Number.isSafeInteger(order.totalAmount * 100) || order.totalAmount <= 0 || order.totalAmount * 100 > 999999999999) {
+  const invalidItems = !items.length || items.some((item) => !Number.isInteger(item.quantity) || item.quantity < 1 || !Number.isSafeInteger(item.unitPrice) || item.unitPrice < 0)
+  const invalidDiscount = order.discount !== discount || (order.shippingDiscount ?? 0) !== shippingDiscount || discount > subtotal || shippingDiscount > order.shippingFee
+  const invalidTotal = subtotal !== order.subtotal || order.shippingFee !== CHECKOUT_SHIPPING_FEE || subtotal - discount + order.shippingFee - shippingDiscount !== order.totalAmount
+  if (invalidItems || invalidDiscount || invalidTotal || !Number.isSafeInteger(order.totalAmount * 100) || order.totalAmount <= 0 || order.totalAmount * 100 > 999999999999) {
     throw new Error('Số tiền hoặc sản phẩm trong đơn hàng không hợp lệ.')
   }
   const attempts = order.vnpayAttempts || []

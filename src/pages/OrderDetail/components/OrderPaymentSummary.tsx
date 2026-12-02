@@ -5,6 +5,9 @@ import type { AccountOrder } from '../../../api/orderApi'
 import './OrderPaymentSummary.css'
 
 export default function OrderPaymentSummary({ order }: { order: AccountOrder }) {
+  const orderVoucher = order.vouchers?.find((voucher) => voucher.scope === 'order')
+  const shippingVoucher = order.vouchers?.find((voucher) => voucher.scope === 'shipping')
+  const shippingDiscount = order.shippingDiscount ?? 0
   return (
     <section className="order-detail-panel" aria-labelledby="order-payment-title">
       <div className="order-detail-panel-title">
@@ -13,7 +16,8 @@ export default function OrderPaymentSummary({ order }: { order: AccountOrder }) 
       <dl className="order-detail-costs">
         <div><dt>Tạm tính ({order.quantity} sản phẩm)</dt><dd>{formatMoney(order.subtotal)}</dd></div>
         <div><dt>Phí vận chuyển</dt><dd>{formatMoney(order.shippingFee)}</dd></div>
-        <div className="order-detail-discount"><dt><Icon icon={faTag} />Giảm giá voucher</dt><dd>{order.discount > 0 ? '-' : ''}{formatMoney(order.discount)}</dd></div>
+        <div className="order-detail-discount"><dt><Icon icon={faTag} />Giảm tiền hàng {orderVoucher?.code}</dt><dd>{order.discount > 0 ? '-' : ''}{formatMoney(order.discount)}</dd></div>
+        {shippingDiscount > 0 && <div className="order-detail-discount"><dt>Giảm phí giao hàng {shippingVoucher?.code}</dt><dd>-{formatMoney(shippingDiscount)}</dd></div>}
       </dl>
       <div className="order-detail-payment-total">
         <div>

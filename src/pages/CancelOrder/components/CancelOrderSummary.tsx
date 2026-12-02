@@ -9,6 +9,9 @@ interface CancelOrderSummaryProps {
 const productImage = 'https://img5.thuthuatphanmem.vn/uploads/2021/12/29/anh-trai-sau-rieng_042725668.jpg'
 
 export default function CancelOrderSummary({ order }: CancelOrderSummaryProps) {
+  const orderVoucher = order.vouchers?.find((voucher) => voucher.scope === 'order')
+  const shippingVoucher = order.vouchers?.find((voucher) => voucher.scope === 'shipping')
+  const shippingDiscount = order.shippingDiscount ?? 0
   return (
     <aside className="cancel-order-panel cancel-summary" aria-labelledby="cancel-summary-title">
       <h2 id="cancel-summary-title">Đơn hàng cần huỷ</h2>
@@ -43,11 +46,12 @@ export default function CancelOrderSummary({ order }: CancelOrderSummaryProps) {
           <dd>{formatMoney(order.shippingFee)}</dd>
         </div>
         <div className="cancel-summary-discount">
-          <dt>Giảm giá voucher</dt>
+          <dt>Giảm tiền hàng {orderVoucher?.code}</dt>
           <dd>
             {order.discount > 0 ? '-' : ''}{formatMoney(order.discount)}
           </dd>
         </div>
+        {shippingDiscount > 0 && <div className="cancel-summary-discount"><dt>Giảm phí giao hàng {shippingVoucher?.code}</dt><dd>-{formatMoney(shippingDiscount)}</dd></div>}
       </dl>
       <div className="cancel-summary-total">
         <span>Tổng thanh toán</span>

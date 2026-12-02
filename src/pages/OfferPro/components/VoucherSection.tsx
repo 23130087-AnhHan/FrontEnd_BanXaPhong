@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck'
 import { faXmark } from '@fortawesome/free-solid-svg-icons/faXmark'
+import { faCircleExclamation } from '@fortawesome/free-solid-svg-icons/faCircleExclamation'
 import Icon from '../../../components/Icon'
 import useVouchers from '../../../hooks/useVouchers'
 import { receiveVoucher } from '../../../api/voucherApi'
@@ -33,7 +34,7 @@ export default function VoucherSection() {
         if (busyId) return
         setBusyId(id)
         try {
-            await receiveVoucher(id)
+            await receiveVoucher(id, userId)
             if (layNguoiDungHienTai()?.id !== userId) return
             setFeedback({ userId, message: 'Đã nhận mã ' + code + '. Bạn có thể chọn mã trong giỏ hàng hoặc khi thanh toán.', error: false })
             window.dispatchEvent(new Event('voucher-change'))
@@ -74,7 +75,7 @@ export default function VoucherSection() {
                 })}
             </div>
             {message && <aside className={'cart-feedback' + (feedback.error ? ' cart-feedback-error' : '')} role={feedback.error ? 'alert' : 'status'} aria-atomic="true">
-                <span className="cart-feedback-icon"><Icon icon={faCheck} /></span>
+                <span className="cart-feedback-icon"><Icon icon={feedback.error ? faCircleExclamation : faCheck} /></span>
                 <div className="cart-feedback-content"><strong>{feedback.error ? 'Chưa nhận được mã' : 'Đã nhận mã thành công'}</strong><p>{message}</p></div>
                 <button className="cart-feedback-close" type="button" aria-label="Đóng thông báo nhận mã" onClick={() => setFeedback((previous) => ({ ...previous, message: '' }))}><Icon icon={faXmark} /></button>
             </aside>}

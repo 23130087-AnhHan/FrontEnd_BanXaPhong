@@ -13,7 +13,9 @@ function context(): CheckoutContext {
 }
 
 export async function createCodOrder(input: CheckoutInput) {
-  return createCheckoutOrder(input, 'cod', context())
+  const checkout = context()
+  const create = () => createCheckoutOrder(input, 'cod', checkout)
+  return navigator.locks ? navigator.locks.request('saponi-checkout:' + checkout.userId, create) : create()
 }
 
 export async function getCodCheckout(checkoutId: string) {
