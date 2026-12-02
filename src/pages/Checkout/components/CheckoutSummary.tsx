@@ -3,6 +3,8 @@ import type { PaymentMethod } from '../checkoutStorage'
 import { faTag } from '@fortawesome/free-solid-svg-icons/faTag'
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons/faArrowRight'
 import Icon from '../../../components/Icon'
+import VoucherPicker from '../../../components/VoucherPicker'
+import type { VoucherSelection } from '../../../hooks/useVoucherSelection'
 import './CheckoutSummary.css'
 
 interface CheckoutSummaryProps {
@@ -12,14 +14,15 @@ interface CheckoutSummaryProps {
   message: string
   submitting: boolean
   paymentMethod: PaymentMethod
+  vouchers: VoucherSelection
 }
 
-export default function CheckoutSummary({ products, shippingFee, busy, message, submitting, paymentMethod }: CheckoutSummaryProps) {
+export default function CheckoutSummary({ products, shippingFee, busy, message, submitting, paymentMethod, vouchers }: CheckoutSummaryProps) {
   const itemCount = products.reduce((sum, product) => sum + product.quantity, 0)
   const subtotal = products.reduce((sum, product) => sum + product.price * product.quantity, 0)
   const savings = products.reduce((sum, product) => sum + Math.max(0, (product.oldPrice ?? product.price) - product.price) * product.quantity, 0)
   const deliveryFee = products.length ? shippingFee : 0
-  const total = subtotal + deliveryFee
+  const total = subtotal - vouchers.discount + deliveryFee - vouchers.shippingDiscount
   return (
     <aside className="checkout-summary" aria-labelledby="checkout-summary-title">
       <div className="checkout-summary-heading">
@@ -41,19 +44,14 @@ export default function CheckoutSummary({ products, shippingFee, busy, message, 
         ))}
       </div>
 
-      <div className="checkout-coupon">
-        <label htmlFor="checkout-coupon">Mã ưu đãi</label>
-        <div className="checkout-coupon-input">
-          <input id="checkout-coupon" type="text" placeholder="Chưa có mã ưu đãi" disabled />
-          <button type="button" disabled>Áp dụng</button>
-        </div>
-      </div>
+      <VoucherPicker data={vouchers.data} selectedIds={vouchers.selectedIds} subtotal={subtotal} loading={vouchers.loading} error={vouchers.error} busy={busy} notice={vouchers.notice} onChange={vouchers.choose} onRefresh={vouchers.refresh} />
 
       <div className="checkout-costs">
         <dl>
           <div><dt>Tạm tính ({itemCount} sản phẩm)</dt><dd>{subtotal.toLocaleString('vi-VN')} đ</dd></div>
-          <div><dt>Ưu đãi bổ sung</dt><dd>0 đ</dd></div>
+          <div><dt>Giảm tiền hàng</dt><dd>-{vouchers.discount.toLocaleString('vi-VN')} đ</dd></div>
           <div><dt>Phí giao hàng tiêu chuẩn</dt><dd>{deliveryFee.toLocaleString('vi-VN')} đ</dd></div>
+          <div><dt>Giảm phí giao hàng</dt><dd>-{vouchers.shippingDiscount.toLocaleString('vi-VN')} đ</dd></div>
         </dl>
         <div className="checkout-grand-total">
           <span>Tổng thanh toán</span>
@@ -63,7 +61,7 @@ export default function CheckoutSummary({ products, shippingFee, busy, message, 
         {savings > 0 && <p className="checkout-savings"><Icon icon={faTag} />Bạn đã tiết kiệm {savings.toLocaleString('vi-VN')} đ trong giá sản phẩm.</p>}
       </div>
 
-      <button type="submit" className="checkout-pay" disabled={busy || products.length === 0}>
+      <button type="submit" className="checkout-pay" disabled={busy || vouchers.loading || !!vouchers.error || products.length === 0}>
         {submitting ? 'Đang xử lý...' : paymentMethod === 'cod' ? 'Đặt hàng COD' : 'Thanh toán qua VNPay'}
         <Icon icon={faArrowRight} />
       </button>
