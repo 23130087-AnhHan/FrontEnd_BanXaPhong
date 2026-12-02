@@ -1,5 +1,10 @@
+html {
+  scroll-padding-top: 80px;
+}
+
 .header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 10;
   background: #fbf9f5;
   color: #434843;
@@ -238,6 +243,10 @@
 }
 
 @media (max-width: 1059px) {
+  html {
+    scroll-padding-top: 122px;
+  }
+
   .header-container {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
