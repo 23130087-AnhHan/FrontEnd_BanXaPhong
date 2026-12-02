@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import type { FormEvent, KeyboardEvent } from 'react'
+import type { KeyboardEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import type { RootState } from '../store/store'
 import { faBars } from '@fortawesome/free-solid-svg-icons/faBars'
-import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons/faMagnifyingGlass'
 import { faBagShopping } from '@fortawesome/free-solid-svg-icons/faBagShopping'
 import { faHeart } from '@fortawesome/free-regular-svg-icons/faHeart'
 import logo from '../assets/saponi-logo.png'
 import Icon from './Icon'
 import AccountDropdown from './AccountDropdown'
+import ProductSearch from './ProductSearch'
 import { layNguoiDungHienTai } from '../api/authApi'
 import './Header.css'
 
@@ -65,9 +65,7 @@ export default function Header({ activePage, cartCount = 0 }: HeaderProps) {
     navigate('/hobby')
   }
 
-  function searchProducts(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const keyword = String(new FormData(event.currentTarget).get('q') || '').trim()
+  function searchProducts(keyword: string) {
     const params = new URLSearchParams()
     if (keyword) params.set('q', keyword)
     navigate({ pathname: '/products', search: params.toString() })
@@ -111,19 +109,15 @@ export default function Header({ activePage, cartCount = 0 }: HeaderProps) {
           </nav>
         </div>
 
-        <form className="header-search" role="search" onSubmit={searchProducts}>
-          <button type="submit" aria-label="Tìm kiếm">
-            <Icon icon={faMagnifyingGlass} />
-          </button>
-          <input
-            key={location.key}
-            type="search"
-            name="q"
-            defaultValue={query}
-            aria-label="Tìm kiếm xà phòng"
-            placeholder="Tìm kiếm xà phòng thủ công, hương liệu thiên nhiên..."
-          />
-        </form>
+        <ProductSearch
+          key={location.key}
+          defaultQuery={query}
+          onSearch={searchProducts}
+          onSelect={(productId) => {
+            setIsMenuOpen(false)
+            navigate('/products/' + encodeURIComponent(productId))
+          }}
+        />
 
         <div className="header-actions">
           <button className="header-wishlist" type="button" onClick={openWishlist} aria-label={'Sản phẩm yêu thích, ' + wishlistCount + ' sản phẩm'}>

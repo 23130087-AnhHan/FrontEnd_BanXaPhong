@@ -5,6 +5,7 @@ import type { AppDispatch, RootState } from '../store/store'
 import { loadProducts } from './ProductSlice'
 import { searchProducts } from '../utils/productSearch'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons/faMagnifyingGlass'
+import { faImage } from '@fortawesome/free-regular-svg-icons/faImage'
 import Icon from './Icon'
 import './ProductSearch.css'
 
@@ -27,6 +28,7 @@ export default function ProductSearch({ defaultQuery = '', onSearch, onSelect }:
   const suggestions = matches.slice(0, 6)
   const showDropdown = isOpen && value.trim() !== ''
   const showOptions = showDropdown && status === 'succeeded' && suggestions.length > 0
+  const activeOption = showOptions ? suggestions[activeIndex] : undefined
 
   useEffect(() => {
     if (showDropdown && status === 'idle') dispatch(loadProducts())
@@ -84,7 +86,7 @@ export default function ProductSearch({ defaultQuery = '', onSearch, onSelect }:
       setActiveIndex((index) => event.key === 'ArrowDown'
         ? (index + 1) % suggestions.length
         : (index <= 0 ? suggestions.length : index) - 1)
-    } else if (event.key === 'Enter' && showOptions && activeIndex >= 0) {
+    } else if (event.key === 'Enter' && activeOption) {
       event.preventDefault()
       selectProduct(activeIndex)
     }
@@ -103,8 +105,9 @@ export default function ProductSearch({ defaultQuery = '', onSearch, onSelect }:
         </button>
         <input type="search" name="q" role="combobox" autoComplete="off" aria-label="Tìm kiếm xà phòng" aria-autocomplete="list"
           aria-expanded={showOptions} aria-controls={showOptions ? listId : undefined}
-          aria-activedescendant={showOptions && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
+          aria-activedescendant={activeOption ? `${listId}-${activeIndex}` : undefined}
           placeholder="Tìm kiếm xà phòng thủ công, hương liệu thiên nhiên..." value={value}
+          onClick={() => setIsOpen(true)}
           onFocus={() => { setIsOpen(true); setActiveIndex(-1) }} onKeyDown={handleKeyDown}
           onChange={(event) => { setValue(event.target.value); setIsOpen(true); setActiveIndex(-1) }} />
       </form>
@@ -126,7 +129,15 @@ export default function ProductSearch({ defaultQuery = '', onSearch, onSelect }:
                   <li key={product.id} role="presentation">
                     <button id={`${listId}-${index}`} className="product-search-option" type="button" role="option"
                       tabIndex={-1} aria-selected={index === activeIndex} onMouseEnter={() => setActiveIndex(index)}
-                      onClick={() => selectProduct(index)}>{product.name}</button>
+                      onClick={() => selectProduct(index)}>
+                      <span className="product-search-thumb" aria-hidden="true">
+                        <Icon icon={faImage} />
+                        {product.image && <img key={product.image} src={product.image} alt="" width="40" height="40"
+                          loading="lazy" onError={(event) => { event.currentTarget.hidden = true }} />}
+                      </span>
+                      <span className="product-search-name">{product.name}</span>
+                      <small>{product.price.toLocaleString('vi-VN')} đ</small>
+                    </button>
                   </li>
                 ))}
               </ul>
