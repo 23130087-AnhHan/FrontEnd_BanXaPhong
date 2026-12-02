@@ -54,6 +54,16 @@
   color: #30332e;
 }
 
+.product-reviews-success {
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  border: 1px solid #dce5d7;
+  border-radius: 8px;
+  background: #eef3eb;
+  color: #334537;
+  font-size: 14px;
+}
+
 .product-review-stars {
   display: inline-flex;
   gap: 3px;
