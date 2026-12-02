@@ -16,6 +16,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch, RootState } from '../store/store'
 import { addToCart, clearFeedback } from '../store/cartSlice'
 import { toggleWishlist } from '../store/wishlistSlice'
+import { showLoginNotice } from '../store/notificationSlice'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faStar, faBagShopping } from '@fortawesome/free-solid-svg-icons'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -38,7 +39,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
     function addProduct() {
         if (!layNguoiDungHienTai()) {
-            navigate('/login', { state: { from: location.pathname + location.search } })
+            dispatch(showLoginNotice({ message: 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.', from: location.pathname + location.search }))
             return
         }
         dispatch(addToCart(product))
@@ -47,7 +48,7 @@ export default function ProductCard({ product }: { product: Product }) {
     async function buyNow() {
         const currentUser = layNguoiDungHienTai()
         if (!currentUser) {
-            navigate('/login', { state: { from: location.pathname + location.search } })
+            dispatch(showLoginNotice({ message: 'Vui lòng đăng nhập để mua sản phẩm.', from: location.pathname + location.search }))
             return
         }
 
@@ -60,7 +61,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
     function toggleFavorite() {
         if (!layNguoiDungHienTai()) {
-            navigate('/login', { state: { from: location.pathname + location.search } })
+            dispatch(showLoginNotice({ message: 'Vui lòng đăng nhập để lưu sản phẩm yêu thích.', from: location.pathname + location.search }))
             return
         }
         dispatch(toggleWishlist(product))

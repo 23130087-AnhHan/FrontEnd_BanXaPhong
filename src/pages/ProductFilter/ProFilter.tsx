@@ -10,6 +10,7 @@ import Title from "./components/Title";
 import "./ProFilter.css";
 import SelectSort from "./components/Select";
 import Pagination from './components/Pagination';
+import { searchProducts } from '../../utils/productSearch'
 
 
 const title1 = {
@@ -60,20 +61,10 @@ const selectSort = [
 ]
 const ITEMS_PER_PAGE = 8
 
-function normalizeSearch(value: string) {
-    return value.normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[đĐ]/g, 'd')
-        .toLowerCase()
-        .trim()
-        .replace(/\s+/g, ' ')
-}
-
 export default function ProFilter() {
     const dispatch = useDispatch<AppDispatch>()
     const [searchParams] = useSearchParams()
     const query = (searchParams.get('q') || '').trim()
-    const keyword = normalizeSearch(query)
     const { items: products, status, error } = useSelector((state: RootState) => state.products)
     const [brandItems, setBrandItems] = useState<FilterItem[]>(defaultBrandItems) 
     const [categories, setCategories] = useState<FilterItem[]>(defaultCategories)
@@ -128,8 +119,7 @@ export default function ProFilter() {
         setMaxPrice('')
         setCurrentPage(1)
     }
-    const filteredProducts = products.filter((product) => {
-        const matchesSearch = normalizeSearch(product.name).includes(keyword)
+    const filteredProducts = searchProducts(products, query).filter((product) => {
         const matchesCategory = selectedCategoryIds.length === 0
             || (product.category != null && selectedCategoryIds.some((id) => String(id) === String(product.category)))
         const matchesBrand = selectedBrandIds.length === 0
@@ -152,7 +142,7 @@ export default function ProFilter() {
             if (id === 18) return rating >= 1
             return false
         })
-        return matchesSearch && matchesCategory && matchesBrand && matchesPricePreset && matchesMinPrice && matchesMaxPrice && matchesRating
+        return matchesCategory && matchesBrand && matchesPricePreset && matchesMinPrice && matchesMaxPrice && matchesRating
     })
 
     const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE))

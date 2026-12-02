@@ -129,13 +129,63 @@ button, input, select, textarea {
   outline-offset: 4px;
 }
 
-.cart-feedback-error {
+.cart-feedback-error,
+.cart-feedback-removed {
   border-left-color: #9c3324;
   color: #9c3324;
 }
 
-.cart-feedback-error .cart-feedback-icon {
+.cart-feedback-error .cart-feedback-icon,
+.cart-feedback-removed .cart-feedback-icon,
+.cart-feedback-removed .cart-feedback-close:hover {
   background: #fae9e3;
+}
+
+.cart-feedback-removed {
+  background: #fff7f5;
+}
+
+.cart-feedback-removed p {
+  color: #8c5349;
+}
+
+.cart-feedback-removed .cart-feedback-link {
+  background: #9c3324;
+}
+
+.cart-feedback-removed .cart-feedback-link:hover {
+  background: #7d281c;
+}
+
+.cart-feedback-removed :is(a, button):focus-visible {
+  outline-color: #9c3324;
+}
+
+.cart-feedback-warning {
+  border-left-color: #a56812;
+  background: #fffaf0;
+  color: #805b18;
+}
+
+.cart-feedback-warning .cart-feedback-icon,
+.cart-feedback-warning .cart-feedback-close:hover {
+  background: #fff0c2;
+}
+
+.cart-feedback-warning p {
+  color: #81662e;
+}
+
+.cart-feedback-warning .cart-feedback-link {
+  background: #a56812;
+}
+
+.cart-feedback-warning .cart-feedback-link:hover {
+  background: #87500a;
+}
+
+.cart-feedback-warning :is(a, button):focus-visible {
+  outline-color: #a56812;
 }
 
 @media (max-width: 767px) {

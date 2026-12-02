@@ -5,6 +5,7 @@ import { faBagShopping, faCircleCheck, faMinus, faPlus, faRotateLeft, faStar, fa
 import type { ProductDetailData, ProductVariantData } from '../../../api/productApi'
 import { layNguoiDungHienTai } from '../../../api/authApi'
 import { addToCart } from '../../../store/cartSlice'
+import { showLoginNotice } from '../../../store/notificationSlice'
 import type { AppDispatch, RootState } from '../../../store/store'
 import Icon from '../../../components/Icon'
 import './ProductInfo.css'
@@ -54,7 +55,7 @@ export default function ProductInfo({ product, variants = [], primaryImage = '' 
 
   function handleAddToCart() {
     if (!layNguoiDungHienTai()) {
-      navigate('/login', { state: { from: location.pathname + location.search } })
+      dispatch(showLoginNotice({ message: 'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.', from: location.pathname + location.search }))
       return
     }
     dispatch(addToCart(taoSanPhamGioHang()))
@@ -62,7 +63,7 @@ export default function ProductInfo({ product, variants = [], primaryImage = '' 
 
   function handleBuyNow() {
     if (!layNguoiDungHienTai()) {
-      navigate('/login', { state: { from: location.pathname + location.search } })
+      dispatch(showLoginNotice({ message: 'Vui lòng đăng nhập để mua sản phẩm.', from: location.pathname + location.search }))
       return
     }
     dispatch(addToCart(taoSanPhamGioHang())).then(() => {

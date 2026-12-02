@@ -1,5 +1,10 @@
+html {
+  scroll-padding-top: 80px;
+}
+
 .header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 10;
   background: #fbf9f5;
   color: #434843;
@@ -13,7 +18,7 @@
   text-decoration: none;
 }
 
-.header-search button,
+.header-search-submit,
 .header-menu,
 .header-account {
   border: 0;
@@ -113,7 +118,7 @@
   opacity: 1;
 }
 
-.header-search button,
+.header-search-submit,
 .header-actions > a,
 .header-actions > button,
 .header-account {
@@ -129,7 +134,7 @@
   cursor: pointer;
 }
 
-.header-search button {
+.header-search-submit {
   position: absolute;
   inset: 0 auto 0 0;
   width: 44px;
@@ -238,6 +243,10 @@
 }
 
 @media (max-width: 1059px) {
+  html {
+    scroll-padding-top: 122px;
+  }
+
   .header-container {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
