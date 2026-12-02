@@ -64,7 +64,7 @@ export default function OrderDetailPage() {
         <div className="order-detail-actions">
           {order.status === 'pending' && order.paymentMethod === 'vnpay' && order.paymentStatus !== 'paid' && order.checkoutStatus === 'complete' && <Link to={'/thanh-toan/vnpay/ket-qua?orderId=' + encodeURIComponent(order.id)} className="order-detail-button order-detail-button-primary">Thanh toán VNPay</Link>}
           {order.status === 'delivered' && (
-            <Link to="/tai-khoan/don-hang/review" state={{ order }} className="order-detail-button"><Icon icon={faStar} />Đánh giá sản phẩm</Link>
+            <Link to={'/tai-khoan/don-hang/review/' + encodeURIComponent(order.id)} className="order-detail-button"><Icon icon={faStar} />{order.isReviewed ? 'Xem đánh giá' : 'Đánh giá sản phẩm'}</Link>
           )}
           {canCancelOrder(order.status) && <Link to={'/tai-khoan/don-hang/cancel/' + encodeURIComponent(order.id)} className="order-detail-button order-detail-cancel">
             <Icon icon={faXmark} />Hủy đơn
