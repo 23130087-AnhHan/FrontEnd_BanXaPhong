@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useSelector } from 'react-redux'
-import type { RootState } from '../store/store'
+import { useDispatch, useSelector } from 'react-redux'
+import type { AppDispatch, RootState } from '../store/store'
 import { faBars } from '@fortawesome/free-solid-svg-icons/faBars'
 import { faBagShopping } from '@fortawesome/free-solid-svg-icons/faBagShopping'
 import { faHeart } from '@fortawesome/free-regular-svg-icons/faHeart'
@@ -11,6 +11,7 @@ import Icon from './Icon'
 import AccountDropdown from './AccountDropdown'
 import ProductSearch from './ProductSearch'
 import { layNguoiDungHienTai } from '../api/authApi'
+import { showLoginNotice } from '../store/notificationSlice'
 import './Header.css'
 
 interface HeaderProps {
@@ -26,6 +27,7 @@ const navigation = [
 ]
 
 export default function Header({ activePage, cartCount = 0 }: HeaderProps) {
+  const dispatch = useDispatch<AppDispatch>()
   const location = useLocation()
   const navigate = useNavigate()
   const wishlistCount = useSelector((state: RootState) => state.wishlist.items.length)
@@ -59,7 +61,7 @@ export default function Header({ activePage, cartCount = 0 }: HeaderProps) {
 
   function openWishlist() {
     if (!layNguoiDungHienTai()) {
-      navigate('/login', { state: { from: location.pathname + location.search } })
+      dispatch(showLoginNotice({ message: 'Vui lòng đăng nhập để xem sản phẩm yêu thích.', from: location.pathname + location.search }))
       return
     }
     navigate('/hobby')

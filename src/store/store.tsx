@@ -4,6 +4,7 @@ import cartReducer from './cartSlice'
 import wishlistReducer, { replaceWishlist } from './wishlistSlice'
 import type { Product } from '../components/ProductCard'
 import { layNguoiDungHienTai } from '../api/authApi'
+import notificationReducer from './notificationSlice'
 
 const wishlistStorageKey = (userId: string) => `saponi:wishlist:${encodeURIComponent(userId)}`
 
@@ -26,6 +27,7 @@ export const store = configureStore({
         products: productSlice,
         cart: cartReducer,
         wishlist: wishlistReducer,
+        notification: notificationReducer,
     },
     preloadedState: {
         wishlist: { items: loadWishlistForCurrentUser() },
