@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
-import { faTicket } from '@fortawesome/free-solid-svg-icons/faTicket'
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons/faArrowRight'
 import Icon from '../../../components/Icon'
+import VoucherPicker from '../../../components/VoucherPicker'
+import useVoucherSelection from '../../../hooks/useVoucherSelection'
+import { CHECKOUT_SHIPPING_FEE } from '../../../api/checkoutApi'
 import './CartSummary.css'
 
 interface CartSummaryProps {
@@ -13,26 +15,22 @@ interface CartSummaryProps {
 }
 
 export default function CartSummary({ itemCount, total, busy, selectedIds, userId }: CartSummaryProps) {
+  const vouchers = useVoucherSelection(total, CHECKOUT_SHIPPING_FEE, !busy)
   return (
     <aside className="cart-summary" aria-labelledby="cart-summary-title">
       <h2 id="cart-summary-title">Tóm tắt đơn hàng</h2>
 
       <dl className="cart-costs">
         <div><dt>Tạm tính ({itemCount} sản phẩm)</dt><dd>{total.toLocaleString('vi-VN')} đ</dd></div>
-        <div><dt>Ưu đãi bổ sung</dt><dd>0 đ</dd></div>
+        <div><dt>Giảm tiền hàng</dt><dd>-{vouchers.discount.toLocaleString('vi-VN')} đ</dd></div>
       </dl>
 
-      <div className="cart-coupon">
-        <label htmlFor="cart-coupon"><Icon icon={faTicket} />Mã ưu đãi</label>
-        <div className="cart-coupon-input">
-          <input id="cart-coupon" type="text" placeholder="Chưa có mã ưu đãi" disabled />
-          <button type="button" disabled>Áp dụng</button>
-        </div>
-      </div>
+      <VoucherPicker data={vouchers.data} selectedIds={vouchers.selectedIds} subtotal={total} loading={vouchers.loading} error={vouchers.error} busy={busy} notice={vouchers.notice} onChange={vouchers.choose} onRefresh={vouchers.refresh} />
 
       <div className="cart-grand-total">
-        <div><span>Tổng cộng</span><strong>{total.toLocaleString('vi-VN')} đ</strong></div>
+        <div><span>Tổng cộng</span><strong>{(total - vouchers.discount).toLocaleString('vi-VN')} đ</strong></div>
         <p>Chưa bao gồm phí vận chuyển.</p>
+        {vouchers.shippingDiscount > 0 && <p>Mã vận chuyển giảm {vouchers.shippingDiscount.toLocaleString('vi-VN')} đ sẽ được tính ở bước thanh toán.</p>}
       </div>
 
       {busy || itemCount === 0 ? (
