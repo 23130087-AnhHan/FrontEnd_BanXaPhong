@@ -1,8 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { faArrowLeft, faCircleCheck } from '@fortawesome/free-solid-svg-icons'
 import { getOrder } from '../../api/orderApi'
 import type { AccountOrder } from '../../api/orderApi'
+import { createOrderReviews } from '../../api/reviewApi'
 import Icon from '../../components/Icon'
 import ReviewOrderSummary from './components/ReviewOrderSummary'
 import ProductReviewCard from './components/ProductReviewCard'
@@ -16,8 +17,19 @@ export default function OrderReviewPage() {
   const [order, setOrder] = useState<AccountOrder | null>(null)
   const [isLoading, setIsLoading] = useState(Boolean(orderId))
   const [loadError, setLoadError] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
   const [uploadingProducts, setUploadingProducts] = useState<number[]>([])
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [reload, setReload] = useState(0)
+  const submittingReview = useRef(false)
+  const activePage = useRef(true)
+
+  useEffect(() => {
+    activePage.current = true
+    return () => { activePage.current = false }
+  }, [])
+
   useEffect(() => {
     if (!orderId) return
     let active = true
@@ -41,8 +53,48 @@ export default function OrderReviewPage() {
     })
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!order || submittingReview.current || uploadingProducts.length > 0) return
+
+    const unreviewedProducts = order.products
+      .map((product, productIndex) => ({ product, productIndex }))
+      .filter(({ product }) => !product.review)
+
+    if (unreviewedProducts.length === 0) return
+
+    const formData = new FormData(event.currentTarget)
+    const reviewInputs = unreviewedProducts.map(({ product, productIndex }) => ({
+      orderItemId: product.id,
+      productId: product.productId,
+      rating: Number(formData.get('productRating-' + productIndex) ?? 0),
+      comment: String(formData.get('productComment-' + productIndex) ?? ''),
+      images: formData.getAll('productImages-' + productIndex).map((value) => String(value)),
+    }))
+
+    submittingReview.current = true
+    setIsSubmitting(true)
+    setSubmitError('')
+    setSuccessMessage('')
+    try {
+      const results = await createOrderReviews(order.id, reviewInputs)
+      if (!activePage.current) return
+      setOrder((currentOrder) => currentOrder ? {
+        ...currentOrder,
+        products: currentOrder.products.map((product) => ({ ...product, review: results.find((result) => result.review.orderItemId === product.id)?.review ?? product.review })),
+      } : null)
+      setSuccessMessage('Cảm ơn bạn đã gửi đánh giá sản phẩm.')
+    } catch (error) {
+      if (!activePage.current) return
+      setSubmitError(error instanceof Error ? error.message : 'Chưa gửi được đánh giá. Vui lòng thử lại.')
+      try {
+        const updatedOrder = await getOrder(order.id)
+        if (activePage.current) setOrder(updatedOrder)
+      } catch {}
+    } finally {
+      submittingReview.current = false
+      if (activePage.current) setIsSubmitting(false)
+    }
   }
 
   if (!orderId && previousOrderId) return <Navigate to={'/tai-khoan/don-hang/review/' + encodeURIComponent(previousOrderId)} replace />
@@ -77,12 +129,14 @@ export default function OrderReviewPage() {
                 <p>{hasUnreviewedProducts ? 'Cảm ơn bạn đã chọn Saponi. Hãy cho chúng tôi biết trải nghiệm của bạn nhé.' : 'Mỗi sản phẩm trong đơn hàng đã giao chỉ được đánh giá một lần.'}</p>
               </div>
             </div>
+            {submitError && <p className="order-review-message order-review-error" role="alert">{submitError}</p>}
+            {successMessage && <p className="order-review-message order-review-success" role="status">{successMessage}</p>}
             <div className="order-review-layout">
-              <form className="order-review-form" onSubmit={handleSubmit}>
+              <form className="order-review-form" onSubmit={handleSubmit} onChange={() => setSubmitError('')} aria-busy={isSubmitting}>
                 {order.products.map((product, productIndex) => (
-                  <ProductReviewCard key={product.id ?? product.name + '-' + productIndex} product={product} productIndex={productIndex} onUploadingChange={handleUploadingChange} />
+                  <ProductReviewCard key={product.id ?? product.name + '-' + productIndex} product={product} productIndex={productIndex} disabled={isSubmitting} onUploadingChange={handleUploadingChange} />
                 ))}
-                <ReviewActions isUploading={uploadingProducts.length > 0} canSubmit={hasUnreviewedProducts} />
+                <ReviewActions isUploading={uploadingProducts.length > 0} isSubmitting={isSubmitting} canSubmit={hasUnreviewedProducts} />
               </form>
               <ReviewOrderSummary order={order} />
             </div>

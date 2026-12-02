@@ -151,6 +151,12 @@
   color: #a24436;
 }
 
+.order-review-success {
+  border-color: #dce5d7;
+  background: #eef3eb;
+  color: #334537;
+}
+
 .order-review-message p {
   margin: 0 0 12px;
 }
