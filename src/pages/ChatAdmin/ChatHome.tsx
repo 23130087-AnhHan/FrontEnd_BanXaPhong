@@ -13,7 +13,38 @@ export default function ChatHome() {
   const [selectedId, setSelectedId] = useState('')
   const [showThreadOnMobile, setShowThreadOnMobile] = useState(false)
 
-  
+  useEffect(() => {
+    const refresh = () => setConversations(loadAdminChatConversations())
+    const refreshFromStorage = (event: StorageEvent) => {
+      if (event.key === 'saponi:adminChat:conversations:v1') refresh()
+    }
+
+    refresh()
+    window.addEventListener('chat:inbox-updated', refresh)
+    window.addEventListener('storage', refreshFromStorage)
+    return () => {
+      window.removeEventListener('chat:inbox-updated', refresh)
+      window.removeEventListener('storage', refreshFromStorage)
+    }
+  }, [])
+
+  const selectedConversation = conversations.find((item) => item.id === selectedId) ?? conversations[0]
+  const visibleConversations = conversations
+  const messages: ChatMessage[] = (selectedConversation?.messages ?? []).map((message) => ({
+    ...message,
+    time: formatMessageTime(message.time),
+  }))
+
+  function selectConversation(id: string) {
+    setSelectedId(id)
+    setShowThreadOnMobile(true)
+    markAdminChatRead(id)
+  }
+
+  function sendMessage(text: string) {
+    if (!selectedConversation) return
+    saveAdminChatMessage({ id: selectedConversation.id, name: selectedConversation.name }, text, 'admin')
+  }
 
   return (
     <main className="chat-admin-page">
