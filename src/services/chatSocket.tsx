@@ -78,3 +78,17 @@ export async function ensureChatIdentity() {
 
   return credentials
 }
+
+export async function sendPrivateChatMessage(to: string, text: string) {
+  const connection = await connectChatSocket()
+
+  if (connection.readyState !== WebSocket.OPEN)
+     throw new Error('Kết nối chat hiện không mở.')
+
+  connection.send(JSON.stringify({
+    action: 'onchat',
+    data: { event: 'SEND_CHAT',
+             data: { type: 'people', to, mes: text   } 
+          },
+  }))
+}
