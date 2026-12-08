@@ -10,6 +10,8 @@ import Icon from './Icon'
 import ChatboxMessages from './ChatboxMessages'
 import type { ChatMessage } from './ChatboxMessages'
 import ChatboxInput from './ChatboxInput'
+import { layNguoiDungHienTai } from '../api/authApi'
+import { clearUserChatMessages, loadUserChatMessages, saveUserChatMessage } from '../services/chatLocalStore'
 import './Chatbox.css'
 
 function welcomeMessage(): ChatMessage {
@@ -21,14 +23,38 @@ function welcomeMessage(): ChatMessage {
   }
 }
 
+function getCurrentChatUserId() {
+  return layNguoiDungHienTai()?.id ?? 'guest'
+}
+
+function getInitialMessages(userId: string): ChatMessage[] {
+  return [welcomeMessage(), ...loadUserChatMessages(userId)]
+}
+
 export default function Chatbox() {
   const [isOpen, setIsOpen] = useState(false)
   const [isMinimized, setIsMinimized] = useState(false)
   const [showTip, setShowTip] = useState(true)
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [welcomeMessage()])
+  const [userId, setUserId] = useState(getCurrentChatUserId)
+  const [messages, setMessages] = useState<ChatMessage[]>(() => getInitialMessages(getCurrentChatUserId()))
   const [draft, setDraft] = useState('')
   const launcherRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
+
+  useEffect(() => {
+    function syncUserMessages() {
+      const nextUserId = getCurrentChatUserId()
+      setUserId(nextUserId)
+      setMessages(getInitialMessages(nextUserId))
+    }
+
+    window.addEventListener('auth-change', syncUserMessages)
+    window.addEventListener('storage', syncUserMessages)
+    return () => {
+      window.removeEventListener('auth-change', syncUserMessages)
+      window.removeEventListener('storage', syncUserMessages)
+    }
+  }, [])
 
   useEffect(() => {
     if (!isOpen && wasOpen.current) launcherRef.current?.focus({ preventScroll: true })
@@ -55,15 +81,12 @@ export default function Chatbox() {
   function sendMessage(text: string) {
     const content = text.trim().slice(0, 500)
     if (!content) return
-    setMessages((previous) => [...previous, {
-      id: crypto.randomUUID(),
-      sender: 'user',
-      text: content,
-      createdAt: new Date().toISOString(),
-    }])
+    const saved = saveUserChatMessage(userId, content, 'user')
+    if (saved) setMessages((previous) => [...previous, saved])
   }
 
   function clearChat() {
+    clearUserChatMessages(userId)
     setMessages([welcomeMessage()])
     setDraft('')
   }
