@@ -60,8 +60,8 @@ const name = user.name || user.id
 const conversation: LocalChatConversation = {
     id: user.id,
     name,
-    initials: name,
-    color: "",
+    initials: name.slice(0, 2).toUpperCase(),
+    color: 'green',
     preview: content,
     time: now.toISOString(),
     unread: from === 'customer' ? (previous?.unread ?? 0) + 1 : previous?.unread ?? 0,
@@ -75,6 +75,7 @@ else  {
         conversations.push(conversation)
 }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations))
+  window.dispatchEvent(new Event('chat:inbox-updated'))
 }
 
 export function loadAdminChatConversations() {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import ChatUser, { type ChatMessage } from './ChatUser'
 import { loadAdminChatConversations, saveAdminChatMessage, type LocalChatConversation } from '../../services/chatLocalStore'
+import { ADMIN_CHAT_USER, ensureAdminChatIdentity, sendPrivateChatMessage } from '../../services/chatSocket'
 import './chat-admin.css'
 
 function formatMessageTime(value: string) {
@@ -19,10 +20,19 @@ export default function ChatHome() {
       if (event.key === 'saponi:adminChat:conversations:v1') refresh()
     }
 
+    const onSocketMessage = (event: Event) => {
+      const { name, mes } = (event as CustomEvent<{ name: string; mes: string }>).detail
+      if (name !== ADMIN_CHAT_USER) 
+        saveAdminChatMessage({ id: name, name }, mes, 'customer')
+    }
+
     refresh()
+    ensureAdminChatIdentity().catch(() => {})
+    window.addEventListener('chat:message', onSocketMessage)
     window.addEventListener('chat:inbox-updated', refresh)
     window.addEventListener('storage', refreshFromStorage)
     return () => {
+      window.removeEventListener('chat:message', onSocketMessage)
       window.removeEventListener('chat:inbox-updated', refresh)
       window.removeEventListener('storage', refreshFromStorage)
     }
@@ -41,9 +51,14 @@ export default function ChatHome() {
     // markAdminChatRead(id)
   }
 
-  function sendMessage(text: string) {
+  async function sendMessage(text: string) {
     if (!selectedConversation) return
     saveAdminChatMessage({ id: selectedConversation.id, name: selectedConversation.name }, text, 'admin')
+    try {
+      await ensureAdminChatIdentity()
+      await sendPrivateChatMessage(selectedConversation.id, text)
+    } catch (error) {
+    }
   }
 
   return (

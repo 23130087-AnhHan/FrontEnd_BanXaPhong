@@ -12,6 +12,7 @@ import type { ChatMessage } from './ChatboxMessages'
 import ChatboxInput from './ChatboxInput'
 import { layNguoiDungHienTai } from '../api/authApi'
 import { clearUserChatMessages, loadUserChatMessages, saveUserChatMessage } from '../services/chatLocalStore'
+import { ADMIN_CHAT_USER, ensureChatIdentity, sendPrivateChatMessage } from '../services/chatSocket'
 import './Chatbox.css'
 
 function welcomeMessage(): ChatMessage {
@@ -46,11 +47,22 @@ export default function Chatbox() {
       const nextUserId = getCurrentChatUserId()
       setUserId(nextUserId)
       setMessages(getInitialMessages(nextUserId))
+      if (layNguoiDungHienTai()) ensureChatIdentity().catch(() => {})
     }
 
+    function onSocketMessage(event: Event) {
+      const { name, mes } = (event as CustomEvent<{ name: string; mes: string }>).detail
+      if (name !== ADMIN_CHAT_USER) return
+      const saved = saveUserChatMessage(getCurrentChatUserId(), mes, 'bot')
+      if (saved) setMessages((previous) => [...previous, saved])
+    }
+
+    if (layNguoiDungHienTai()) ensureChatIdentity().catch(() => {})
+    window.addEventListener('chat:message', onSocketMessage)
     window.addEventListener('auth-change', syncUserMessages)
     window.addEventListener('storage', syncUserMessages)
     return () => {
+      window.removeEventListener('chat:message', onSocketMessage)
       window.removeEventListener('auth-change', syncUserMessages)
       window.removeEventListener('storage', syncUserMessages)
     }
@@ -78,11 +90,25 @@ export default function Chatbox() {
     }
   }
 
-  function sendMessage(text: string) {
+  async function sendMessage(text: string) {
     const content = text.trim().slice(0, 500)
     if (!content) return
     const saved = saveUserChatMessage(userId, content, 'user')
     if (saved) setMessages((previous) => [...previous, saved])
+
+    if (!layNguoiDungHienTai()) {
+      const notice = saveUserChatMessage(userId, 'Bạn vui lòng đăng nhập để nhắn tin trực tiếp với Saponi.', 'bot')
+      if (notice) setMessages((previous) => [...previous, notice])
+      return
+    }
+
+    try {
+      await ensureChatIdentity()
+      await sendPrivateChatMessage(ADMIN_CHAT_USER, content)
+    } catch (error) {
+      const notice = saveUserChatMessage(userId, error instanceof Error ? error.message : 'Không gửi được tin nhắn.', 'bot')
+      if (notice) setMessages((previous) => [...previous, notice])
+    }
   }
 
   function clearChat() {
