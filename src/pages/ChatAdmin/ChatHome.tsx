@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import ChatUser, { type ChatMessage } from './ChatUser'
-import { loadAdminChatConversations, markAdminChatRead, saveAdminChatMessage, type LocalChatConversation } from '../../service/chatLocalStore'
+import { loadAdminChatConversations, saveAdminChatMessage, type LocalChatConversation } from '../../services/chatLocalStore'
 import './chat-admin.css'
 
 function formatMessageTime(value: string) {
@@ -38,7 +38,7 @@ export default function ChatHome() {
   function selectConversation(id: string) {
     setSelectedId(id)
     setShowThreadOnMobile(true)
-    markAdminChatRead(id)
+    // markAdminChatRead(id)
   }
 
   function sendMessage(text: string) {
