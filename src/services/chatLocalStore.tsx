@@ -65,3 +65,8 @@ else  {
 }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations))
 }
+
+export function loadAdminChatConversations() {
+  return readConversations().sort((a, b) => 
+    Date.parse(b.time) - Date.parse(a.time))
+}
