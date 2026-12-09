@@ -5,6 +5,7 @@ export type NguoiDung = {
     hoTen: string
     email: string
     matKhau: string
+    role?: 'admin' | 'user'
     phone?: string
     birthday?: string
 }
@@ -34,10 +35,11 @@ export async function dangNhap(email: string, matKhau: string): Promise<KetQuaDa
         return { thanhCong: false, thongBaoLoi: 'Email hoặc mật khẩu không đúng' }
     }
 
-    const thongTinNguoiDung = {
+    const thongTinNguoiDung: Omit<NguoiDung, 'matKhau'> = {
         id: nguoiDungTimThay.id,
         hoTen: nguoiDungTimThay.hoTen,
-        email: nguoiDungTimThay.email
+        email: nguoiDungTimThay.email,
+        role: nguoiDungTimThay.role === 'admin' ? 'admin' : 'user'
     }
 
     return { thanhCong: true, nguoiDung: thongTinNguoiDung }
@@ -56,7 +58,7 @@ export async function dangKy(hoTen: string, email: string, matKhau: string): Pro
         return { thanhCong: false, thongBaoLoi: 'Email này đã được sử dụng' }
     }
 
-    const nguoiDungMoi: Omit<NguoiDung, 'id'> = { hoTen, email, matKhau }
+    const nguoiDungMoi: Omit<NguoiDung, 'id'> = { hoTen, email, matKhau, role: 'user' }
 
     const response = await fetch(`${API_URL}/users`, {
         method: 'POST',
@@ -77,7 +79,8 @@ export function layNguoiDungHienTai(): Omit<NguoiDung, 'matKhau'> | null {
 
     try {
         const nguoiDung = JSON.parse(duLieu)
-        return typeof nguoiDung?.id === 'string' && typeof nguoiDung?.email === 'string' && typeof nguoiDung?.hoTen === 'string' ? nguoiDung : null
+        if (typeof nguoiDung?.id !== 'string' || typeof nguoiDung?.email !== 'string' || typeof nguoiDung?.hoTen !== 'string') return null
+        return { ...nguoiDung, role: nguoiDung.role === 'admin' ? 'admin' : 'user' }
     } catch {
         return null
     }
@@ -88,8 +91,9 @@ export function luuNguoiDungHienTai(nguoiDung: Omit<NguoiDung, 'matKhau'>, ghiNh
     localStorage.removeItem('nguoiDungHienTai')
     sessionStorage.removeItem('nguoiDungHienTai')
     const { id, hoTen, email } = nguoiDung
+    const role = nguoiDung.role === 'admin' ? 'admin' : 'user'
     const storage = luuLauDai ? localStorage : sessionStorage
-    storage.setItem('nguoiDungHienTai', JSON.stringify({ id, hoTen, email }))
+    storage.setItem('nguoiDungHienTai', JSON.stringify({ id, hoTen, email, role }))
     window.dispatchEvent(new Event('auth-change'))
 }
 
