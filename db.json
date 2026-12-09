@@ -1,6 +1,13 @@
 {
   "users": [
     {
+      "id": "admin01",
+      "hoTen": "Quản trị Saponi",
+      "email": "admin@saponi.test",
+      "matKhau": "Admin123!",
+      "role": "admin"
+    },
+    {
       "id": "1",
       "hoTen": "User",
       "email": "user@gmail.com",

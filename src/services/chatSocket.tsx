@@ -124,6 +124,7 @@ export async function ensureChatIdentity() {
 }
 
 export function ensureAdminChatIdentity() {
+  if (layNguoiDungHienTai()?.role !== 'admin') return Promise.reject(new Error('Bạn không có quyền quản trị tin nhắn.'))
   return loginChat(ADMIN_CHAT_USER, ADMIN_CHAT_PASS)
 }
 

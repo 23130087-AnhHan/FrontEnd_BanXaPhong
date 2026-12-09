@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
 import Layout from './Layout'
 import AccountGuard from './AccountGuard'
+import AdminOnly from './AdminOnly'
 import ErrorPage from './Error'
 import HomePage from '../pages/Home/HomePage'
 import LoginPage from '../pages/Login/LoginPage'
@@ -32,7 +33,8 @@ import { loadProductList, shouldReloadProductList } from './productListLoader'
 export const router = createBrowserRouter([
   {
     path: '/chat',
-    element: <ChatHome />,
+    element: <AccountGuard />,
+    children: [{ index: true, element: <AdminOnly><ChatHome /></AdminOnly> }],
     errorElement: <ErrorPage />, 
   },
   {
