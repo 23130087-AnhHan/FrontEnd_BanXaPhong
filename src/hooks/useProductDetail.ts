@@ -13,6 +13,7 @@ export function useProductDetail(productId?: string) {
     if (!productId) return
 
     setLoading(true)
+    setError(null)
     Promise.all([
       fetchProductDetail(productId),
       fetchProductImages(productId),
