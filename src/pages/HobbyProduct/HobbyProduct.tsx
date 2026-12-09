@@ -2,7 +2,7 @@ import { useSelector } from 'react-redux'
 import type { RootState } from '../../store/store'
 import SelectSort from "../ProductFilter/components/Select"
 import ProductList from "../../components/ProductList"
-import { selectSort } from "../OfferPro/OfferProducts"
+import { productSortOptions } from '../../utils/productSort'
 import './HobbyProduct.css'
 import HobbyTitle from "./components/HobbyTitle"
 
@@ -17,7 +17,7 @@ export default function HobbyProduct() {
                 <div>{products.length} sản phẩm đã lưu</div>
                 <div className="offer-sort">
                     <span className="sort-label">Sắp xếp:</span>
-                    <SelectSort content={selectSort} />
+                    <SelectSort content={productSortOptions} />
                 </div>
             </div>
             {products.length > 0 ? (

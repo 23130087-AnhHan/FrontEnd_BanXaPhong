@@ -10,6 +10,7 @@ import "./ProFilter.css";
 import SelectSort from "./components/Select";
 import Pagination from './components/Pagination';
 import { searchProducts } from '../../utils/productSearch'
+import { getProductSortId, productSortOptions, sortProducts } from '../../utils/productSort'
 
 
 const title1 = {
@@ -40,20 +41,6 @@ const ratingItems = [
     { id: 18, content: 'Từ 1 sao' },
 ];
 
-const selectSort = [
-    {
-        id: 1,
-        content: 'Phổ biến nhất'
-    },
-    {
-        id: 2,
-        content: 'Bán chạy nhất'
-    },
-    {
-        id: 3,
-        content: 'Sản phẩm mới'
-    },
-]
 const ITEMS_PER_PAGE = 8
 
 export default function ProFilter() {
@@ -70,6 +57,7 @@ export default function ProFilter() {
     const maxPrice = searchParams.get('maxPrice') || ''
     const pageNumber = Number(searchParams.get('page') || 1)
     const currentPage = Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1
+    const selectedSort = getProductSortId(searchParams.get('sort'))
 
     const setCurrentPage = (page: number) => {
         const params = new URLSearchParams(searchParams)
@@ -133,7 +121,8 @@ export default function ProFilter() {
 
     const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE))
     const safePage = Math.min(currentPage, totalPages)
-    const paginatedProducts = filteredProducts.slice(
+    const sortedProducts = sortProducts(filteredProducts, selectedSort)
+    const paginatedProducts = sortedProducts.slice(
         (safePage - 1) * ITEMS_PER_PAGE,
         safePage * ITEMS_PER_PAGE
     )
@@ -193,7 +182,7 @@ export default function ProFilter() {
                     )}
                     <div className="select-feature">
                         <span className="select-label">Sắp xếp:</span>
-                        <SelectSort content={selectSort} />
+                        <SelectSort content={productSortOptions} value={selectedSort} onChange={(sortId) => updateFilter('sort', sortId === 1 ? [] : [String(sortId)])} />
                     </div>
                 </div>
                 {status === 'idle' || status === 'loading' ? (

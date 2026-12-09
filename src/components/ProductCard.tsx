@@ -6,6 +6,8 @@ export interface Product {
     unit?: string
     rating?: number
     soldCount?: string | number
+    viewCount?: number
+    createdAt?: string
     image: string
     category?: string
     brandId?: string

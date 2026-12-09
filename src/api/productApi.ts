@@ -132,6 +132,8 @@ export async function fetchProductsWithImages(): Promise<Product[]> {
     unit: 'bánh 100g',
     rating: p.rating ?? 5,
     soldCount: p.soldCount,
+    viewCount: p.viewCount,
+    createdAt: p.createdAt,
     image: imageMap.get(p.id) || defaultImg,
     inStock: true,
     category: p.categoryId,

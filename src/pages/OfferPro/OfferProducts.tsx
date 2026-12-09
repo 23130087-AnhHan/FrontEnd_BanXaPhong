@@ -13,6 +13,7 @@ import type { AppDispatch, RootState } from "../../store/store"
 import { useEffect } from "react"
 import { loadProducts } from "../../components/ProductSlice"
 import EndOffer from "./components/EndOffer"
+import { productSortOptions } from '../../utils/productSort'
 
 
 const ListOption = [
@@ -29,21 +30,6 @@ const ListOption = [
         content: 'Dưới 150000 đ'
     }
 ]
-export const selectSort = [
-    {
-        id: 1,
-        content: 'Phổ biến nhất'
-    },
-    {
-        id: 2,
-        content: 'Bán chạy nhất'
-    },
-    {
-        id: 3,
-        content: 'Sản phẩm mới'
-    },
-]
-
 const banner = [
     {
         id: 1,
@@ -100,7 +86,7 @@ export default function OfferProducts() {
                 <OptionOffering items={ListOption} />
                 <div className="offer-sort">
                     <span className="sort-label">Sắp xếp:</span>
-                    <SelectSort content={selectSort} />
+                    <SelectSort content={productSortOptions} />
                 </div>
             </div>
             <ProductList
