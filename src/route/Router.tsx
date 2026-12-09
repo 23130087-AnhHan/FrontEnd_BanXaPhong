@@ -27,6 +27,7 @@ import CancelOrderPage from '../pages/CancelOrder/CancelOrderPage'
 import OrderTrack from '../pages/OrderTrack/OrderTrack'
 import OrderReviewPage from '../pages/OrderReview/OrderReviewPage'
 import ChatHome from '../pages/ChatAdmin/ChatHome'
+import { loadProductList, shouldReloadProductList } from './productListLoader'
 
 export const router = createBrowserRouter([
   {
@@ -38,13 +39,14 @@ export const router = createBrowserRouter([
     path: '/',
     element: <Layout />,
     errorElement: <ErrorPage />,
+    hydrateFallbackElement: <p className="product-search-state" role="status">Đang tải sản phẩm...</p>,
     children: [
       { index: true, element: <HomePage /> },
       { path: 'login', element: <LoginPage /> },
       { path: 'register', element: <RegisterPage /> },
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'reset-password', element: <ResetPasswordPage /> },
-      { path: 'products', element: <ProFilter /> },
+      { path: 'products', loader: loadProductList, shouldRevalidate: shouldReloadProductList, element: <ProFilter /> },
       { path: 'products/:productId', element: <ProductDetailPage /> },
       { path: 'offer', element: <OfferProducts /> },
       { path: 'contact', element: <ContactPage /> },

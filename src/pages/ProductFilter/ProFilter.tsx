@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { useSearchParams } from 'react-router-dom'
+import { useLoaderData, useSearchParams } from 'react-router-dom'
 import type { AppDispatch, RootState } from '../../store/store'
+import type { loadProductList } from '../../route/productListLoader'
 import { loadProducts } from '../../components/ProductSlice'
 import ProListFilter from "./components/ProListFilter";
 import CheckboxFilter from "./components/CheckboxFilter";
-import type { FilterItem } from "./components/CheckboxFilter";
 import Title from "./components/Title";
 import "./ProFilter.css";
 import SelectSort from "./components/Select";
@@ -25,10 +24,6 @@ const title3 = {
 const title4 = {
     id: 4, name: 'Đánh giá'
 };
-
-const defaultCategories: FilterItem[] = [];
-
-const defaultBrandItems: FilterItem[] = [];
 
 const priceItems = [
     { id: 10, content: 'Dưới 150.000 đ' },
@@ -63,61 +58,52 @@ const ITEMS_PER_PAGE = 8
 
 export default function ProFilter() {
     const dispatch = useDispatch<AppDispatch>()
-    const [searchParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
     const query = (searchParams.get('q') || '').trim()
     const { items: products, status, error } = useSelector((state: RootState) => state.products)
-    const [brandItems, setBrandItems] = useState<FilterItem[]>(defaultBrandItems) 
-    const [categories, setCategories] = useState<FilterItem[]>(defaultCategories)
-    const [selectedCategoryIds, setSelectedCategoryIds] = useState<(string | number)[]>([])
-    const [selectedBrandIds, setSelectedBrandIds] = useState<(string | number)[]>([])
-    const [selectedPriceIds, setSelectedPriceIds] = useState<(string | number)[]>([])
-    const [selectedRatingIds, setSelectedRatingIds] = useState<(string | number)[]>([])
-    const [minPrice, setMinPrice] = useState('')
-    const [maxPrice, setMaxPrice] = useState('')
-    const [currentPage, setCurrentPage] = useState(1)
-    const [previousQuery, setPreviousQuery] = useState(query)
+    const { brandItems, categories } = useLoaderData<typeof loadProductList>()
+    const selectedCategoryIds = searchParams.getAll('category')
+    const selectedBrandIds = searchParams.getAll('brand')
+    const selectedPriceIds = searchParams.getAll('price').map(Number)
+    const selectedRatingIds = searchParams.getAll('rating').map(Number)
+    const minPrice = searchParams.get('minPrice') || ''
+    const maxPrice = searchParams.get('maxPrice') || ''
+    const pageNumber = Number(searchParams.get('page') || 1)
+    const currentPage = Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1
 
-    if (query !== previousQuery) {
-        setPreviousQuery(query)
-        setCurrentPage(1)
+    const setCurrentPage = (page: number) => {
+        const params = new URLSearchParams(searchParams)
+        if (page === 1) params.delete('page')
+        else params.set('page', String(page))
+        setSearchParams(params)
     }
 
-    const handleToggleCategory = (id: string | number) => {
-        setSelectedCategoryIds((prev) =>
-            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-        )
-        setCurrentPage(1)
+    const updateFilter = (name: string, values: string[]) => {
+        const params = new URLSearchParams(searchParams)
+        params.delete(name)
+        params.delete('page')
+        values.forEach((value) => params.append(name, value))
+        setSearchParams(params, { preventScrollReset: true, flushSync: true })
     }
 
-    const handleToggleBrand = (id: string | number) => {
-        setSelectedBrandIds((prev) =>
-            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-        )
-        setCurrentPage(1)
+    const toggleFilter = (name: string, id: string | number) => {
+        const selectedIds = searchParams.getAll(name)
+        const value = String(id)
+        const nextIds = selectedIds.includes(value) ? selectedIds.filter((item) => item !== value) : [...selectedIds, value]
+        updateFilter(name, nextIds)
     }
 
-    const handleTogglePrice = (id: string | number) => {
-        setSelectedPriceIds((prev) =>
-            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-        )
-        setCurrentPage(1)
-    }
-
-    const handleToggleRating = (id: string | number) => {
-        setSelectedRatingIds((prev) =>
-            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-        )
-        setCurrentPage(1)
-    }
+    const handleToggleCategory = (id: string | number) => toggleFilter('category', id)
+    const handleToggleBrand = (id: string | number) => toggleFilter('brand', id)
+    const handleTogglePrice = (id: string | number) => toggleFilter('price', id)
+    const handleToggleRating = (id: string | number) => toggleFilter('rating', id)
 
     const handleReset = () => {
-        setSelectedCategoryIds([])
-        setSelectedBrandIds([])
-        setSelectedPriceIds([])
-        setSelectedRatingIds([])
-        setMinPrice('')
-        setMaxPrice('')
-        setCurrentPage(1)
+        const params = new URLSearchParams(searchParams)
+        for (const name of ['category', 'brand', 'price', 'rating', 'minPrice', 'maxPrice', 'page']) {
+            params.delete(name)
+        }
+        setSearchParams(params, { preventScrollReset: true })
     }
     const filteredProducts = searchProducts(products, query).filter((product) => {
         const matchesCategory = selectedCategoryIds.length === 0
@@ -152,38 +138,6 @@ export default function ProFilter() {
         safePage * ITEMS_PER_PAGE
     )
 
-    useEffect(() => {
-        dispatch(loadProducts())
-
-        fetch('http://localhost:3001/brands')
-            .then((res) => res.json())
-            .then((data) => {
-                if (Array.isArray(data)) {
-                    setBrandItems(
-                        data.map((b: { id: string; name: string }) => ({
-                            id: b.id,
-                            content: b.name,
-                        }))
-                    )
-                }
-            })
-            .catch(() => {})
-
-        fetch('http://localhost:3001/categories')
-            .then((res) => res.json())
-            .then((data) => {
-                if (Array.isArray(data)) {
-                    setCategories(
-                        data.slice(0, 5).map((b: { id: string; name: string }) => ({
-                            id: b.id,
-                            content: b.name,
-                        }))
-                    )
-                }
-            })
-            .catch(() => {})
-    }, [dispatch])
-
     return (
         <div className="pro-filter-container">
             <div className="filter-sidebar">
@@ -212,9 +166,9 @@ export default function ProFilter() {
                 <div className="filter-section">
                     <Title title={title3} />
                     <div className="price-inputs">
-                        <input type="number" min="0" placeholder="Giá thấp nhất" value={minPrice} onChange={(event) => { setMinPrice(event.target.value); setCurrentPage(1) }} />
+                        <input type="number" min="0" placeholder="Giá thấp nhất" value={minPrice} onChange={(event) => updateFilter('minPrice', event.target.value ? [event.target.value] : [])} />
                         <span>-</span>
-                        <input type="number" min="0" placeholder="Giá cao nhất" value={maxPrice} onChange={(event) => { setMaxPrice(event.target.value); setCurrentPage(1) }} />
+                        <input type="number" min="0" placeholder="Giá cao nhất" value={maxPrice} onChange={(event) => updateFilter('maxPrice', event.target.value ? [event.target.value] : [])} />
                     </div>
                     <CheckboxFilter items={priceItems} selectedIds={selectedPriceIds} onToggle={handleTogglePrice} />
                 </div>
