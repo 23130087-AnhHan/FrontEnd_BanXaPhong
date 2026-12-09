@@ -9,10 +9,12 @@ import Banner from "./components/Banner"
 import bannerImg from '../../assets/img/offering.png'
 import VoucherSection from "./components/VoucherSection"
 import { useDispatch, useSelector } from "react-redux"
+import { useSearchParams } from 'react-router-dom'
 import type { AppDispatch, RootState } from "../../store/store"
 import { useEffect } from "react"
 import { loadProducts } from "../../components/ProductSlice"
 import EndOffer from "./components/EndOffer"
+import { getProductSortId, productSortOptions, sortProducts } from '../../utils/productSort'
 
 
 const ListOption = [
@@ -29,21 +31,6 @@ const ListOption = [
         content: 'Dưới 150000 đ'
     }
 ]
-export const selectSort = [
-    {
-        id: 1,
-        content: 'Phổ biến nhất'
-    },
-    {
-        id: 2,
-        content: 'Bán chạy nhất'
-    },
-    {
-        id: 3,
-        content: 'Sản phẩm mới'
-    },
-]
-
 const banner = [
     {
         id: 1,
@@ -71,13 +58,23 @@ const feature = [
 
 export default function OfferProducts() {
     const dispatch = useDispatch<AppDispatch>()
+    const [searchParams, setSearchParams] = useSearchParams()
     const allProducts = useSelector((state: RootState) => state.products.items)
+    const selectedSort = getProductSortId(searchParams.get('sort'))
 
 
     const offersProducts = allProducts.filter(
         (p) => p.oldPrice != null && p.oldPrice > p.price
     )
     const displayProducts = offersProducts.length > 0 ? offersProducts : allProducts
+    const sortedProducts = sortProducts(displayProducts, selectedSort)
+
+    function changeSort(sortId: number) {
+        const params = new URLSearchParams(searchParams)
+        if (sortId === 1) params.delete('sort')
+        else params.set('sort', String(sortId))
+        setSearchParams(params, { preventScrollReset: true })
+    }
 
     useEffect(() => {
         dispatch(loadProducts())
@@ -100,11 +97,11 @@ export default function OfferProducts() {
                 <OptionOffering items={ListOption} />
                 <div className="offer-sort">
                     <span className="sort-label">Sắp xếp:</span>
-                    <SelectSort content={selectSort} />
+                    <SelectSort content={productSortOptions} value={selectedSort} onChange={changeSort} />
                 </div>
             </div>
             <ProductList
-                products={displayProducts}
+                products={sortedProducts}
             />
             <EndOffer/>
         </div>

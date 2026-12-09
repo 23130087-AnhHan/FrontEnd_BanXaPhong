@@ -7,10 +7,16 @@ interface SelectSortItem {
     content: string;
 }
 
-export default function SelectSort({ content = [] }: { content: SelectSortItem[] }) {
+interface SelectSortProps {
+    content: SelectSortItem[]
+    value?: number
+    onChange?: (sortId: number) => void
+}
+
+export default function SelectSort({ content = [], value, onChange }: SelectSortProps) {
     return (
         <div className="select-sort-wrap">
-            <select>
+            <select aria-label="Sắp xếp sản phẩm" value={value} onChange={(event) => onChange?.(Number(event.target.value))}>
                 {content.map((i) => (
                     <option key={i.id} value={i.id}>{i.content}</option>
                 ))}
