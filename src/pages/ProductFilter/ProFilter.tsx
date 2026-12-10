@@ -91,7 +91,7 @@ export default function ProFilter() {
         for (const name of ['category', 'brand', 'price', 'rating', 'minPrice', 'maxPrice', 'page']) {
             params.delete(name)
         }
-        setSearchParams(params, { preventScrollReset: true })
+        setSearchParams(params)
     }
     const filteredProducts = searchProducts(products, query).filter((product) => {
         const matchesCategory = selectedCategoryIds.length === 0
