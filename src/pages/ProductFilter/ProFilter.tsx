@@ -41,7 +41,7 @@ const ratingItems = [
     { id: 18, content: 'Từ 1 sao' },
 ];
 
-const ITEMS_PER_PAGE = 8
+const ITEMS_PER_PAGE = 12
 
 export default function ProFilter() {
     const dispatch = useDispatch<AppDispatch>()
