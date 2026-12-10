@@ -23,11 +23,18 @@
 
 .voucher-list {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 32px) / 3);
     gap: 16px;
+    overflow-x: auto;
+    padding: 4px 2px 14px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: #82947e #eceee7;
 }
 
 .voucher-card {
+    min-width: 0;
     background: #ffffff;
     border: 1.5px solid #e5e7eb;
     border-radius: 12px;
@@ -35,6 +42,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
+    scroll-snap-align: start;
     transition: box-shadow 0.2s;
 }
 
@@ -116,7 +124,7 @@
 
 @media (max-width: 768px) {
     .voucher-list {
-        grid-template-columns: 1fr;
+        grid-auto-columns: 100%;
     }
 }
 
