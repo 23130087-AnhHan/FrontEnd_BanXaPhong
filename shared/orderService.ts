@@ -1,6 +1,7 @@
 import { CHECKOUT_SHIPPING_FEE, filterBy } from './checkout.ts'
 import type { CartItem, CheckoutContext, CheckoutInput, CheckoutVariant, OrderItem, OrderRecord, PaymentMethod } from './checkout.ts'
 import { resolveVouchers } from './voucherService.ts'
+import { findCartVariant } from './cartVariants.ts'
 
 export async function findCheckout(checkoutId: string, method: PaymentMethod, context: CheckoutContext) {
   const { userId, request, checkUser } = context
@@ -42,13 +43,14 @@ export async function createCheckoutOrder(input: CheckoutInput, method: PaymentM
   ])
   const orderItems = input.items.map((expected) => {
     const item = cart.find((item) => item.id === expected.id)
-    if (!item || item.userId !== userId || String(item.productId) !== String(expected.productId) || item.quantity !== expected.quantity || item.price !== expected.price || item.unit !== expected.unit) {
+    if (!item || item.userId !== userId || String(item.productId) !== String(expected.productId) || item.quantity !== expected.quantity || item.price !== expected.price) {
       throw new Error('Giỏ hàng đã thay đổi. Vui lòng quay lại giỏ hàng và kiểm tra trước khi đặt đơn.')
     }
     const choices = variants.filter((variant) => variant.productId === String(item.productId))
-    const weight = /^\d+\s*g$/i.test(item.unit) ? parseInt(item.unit, 10) : null
-    const variant = weight === null ? choices.find((choice) => choice.isDefault) : choices.find((choice) => choice.weightGrams === weight)
-    if (!products.some((product) => product.id === String(item.productId)) || !variant || variant.price !== item.price) {
+    const variant = findCartVariant(item, choices)
+    const expectedVariant = findCartVariant(expected, choices)
+    if (!variant || variant.id !== expectedVariant?.id) throw new Error('Phân loại sản phẩm trong giỏ hàng đã thay đổi. Vui lòng kiểm tra lại.')
+    if (!products.some((product) => product.id === String(item.productId)) || variant.price !== item.price) {
       throw new Error('Sản phẩm hoặc giá bán đã thay đổi. Vui lòng xóa và thêm lại sản phẩm trong giỏ hàng.')
     }
     if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99 || item.quantity > variant.stock || !Number.isFinite(item.price) || item.price < 0) {
@@ -124,13 +126,15 @@ export async function cleanupOrderCart(orderId: string, context: CheckoutContext
   const [items, cart] = await Promise.all([
     request<OrderItem[]>('/orderItems' + filterBy('orderId', orderId)), request<CartItem[]>('/cartItems' + filterBy('userId', userId)),
   ])
+  const variants = items.length ? await request<CheckoutVariant[]>('/productVariants' + filterBy('productId', [...new Set(items.map((item) => item.productId))])) : []
   const removedIds: string[] = []
   let incomplete = false
   for (const item of items) {
     if (!item.cartItemId) continue
     const current = cart.find((entry) => entry.id === item.cartItemId)
     if (!current) { removedIds.push(item.cartItemId); continue }
-    if (current.userId !== userId || String(current.productId) !== item.productId || current.quantity !== item.quantity || current.price !== item.unitPrice) { incomplete = true; continue }
+    const variant = findCartVariant(current, variants.filter((variant) => variant.productId === item.productId))
+    if (current.userId !== userId || String(current.productId) !== item.productId || variant?.id !== item.variantId || current.quantity !== item.quantity || current.price !== item.unitPrice) { incomplete = true; continue }
     try {
       checkUser()
       await request('/cartItems/' + encodeURIComponent(current.id), { method: 'DELETE' })

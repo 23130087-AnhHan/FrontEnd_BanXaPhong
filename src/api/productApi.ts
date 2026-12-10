@@ -1,4 +1,5 @@
 import type { Product } from '../components/ProductCard'
+import { variantUnit } from '../../shared/cartVariants.ts'
 
 const API_URL = 'http://localhost:3001'
 
@@ -102,9 +103,10 @@ interface ProductImage {
 }
 
 export async function fetchProductsWithImages(): Promise<Product[]> {
-  const [resProducts, resImages] = await Promise.all([
+  const [resProducts, resImages, resVariants] = await Promise.all([
     fetch(`${API_URL}/products`),
     fetch(`${API_URL}/productImages`),
+    fetch(`${API_URL}/productVariants`),
   ])
 
   if (!resProducts.ok) {
@@ -113,6 +115,8 @@ export async function fetchProductsWithImages(): Promise<Product[]> {
 
   const rawProducts: RawProduct[] = await resProducts.json()
   const images: ProductImage[] = resImages.ok ? await resImages.json() : []
+  if (!resVariants.ok) throw new Error('Không thể tải phân loại sản phẩm từ máy chủ')
+  const variants: ProductVariantData[] = await resVariants.json()
 
   // Map hình ảnh theo productId (ưu tiên isPrimary hoặc hình đầu tiên)
   const imageMap = new Map<string, string>()
@@ -124,20 +128,25 @@ export async function fetchProductsWithImages(): Promise<Product[]> {
 
   const defaultImg = 'https://images.unsplash.com/photo-1607006314644-8cbdf6a94f6c?auto=format&fit=crop&w=600&q=80'
 
-  return rawProducts.map((p) => ({
-    id: p.id,
-    name: p.name,
-    price: p.price,
-    oldPrice: p.oldPrice ?? undefined,
-    unit: 'bánh 100g',
-    rating: p.rating ?? 5,
-    soldCount: p.soldCount,
-    viewCount: p.viewCount,
-    createdAt: p.createdAt,
-    image: imageMap.get(p.id) || defaultImg,
-    inStock: true,
-    category: p.categoryId,
-    brandId: p.brandId,
-  }))
+  return rawProducts.map((p) => {
+    const choices = variants.filter((variant) => variant.productId === p.id)
+    const variant = choices.find((item) => item.isDefault) ?? choices[0]
+    return {
+      id: p.id,
+      variantId: variant?.id,
+      name: p.name,
+      price: variant?.price ?? p.price,
+      oldPrice: (variant ? variant.oldPrice : p.oldPrice) ?? undefined,
+      unit: variant ? variantUnit(variant) : 'Mặc định',
+      rating: p.rating ?? 5,
+      soldCount: p.soldCount,
+      viewCount: p.viewCount,
+      createdAt: p.createdAt,
+      image: imageMap.get(p.id) || defaultImg,
+      inStock: Boolean(variant && variant.stock > 0),
+      category: p.categoryId,
+      brandId: p.brandId,
+    }
+  })
 }
 

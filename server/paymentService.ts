@@ -160,7 +160,7 @@ export async function startPayment(input: CheckoutInput, userId: string, ipAddre
   const order = await createCheckoutOrder(input, 'vnpay', orderContext(userId))
   if (order.paymentStatus !== 'paid') {
     const items = await dbRequest<OrderItem[]>('/orderItems' + filterBy('orderId', order.id))
-    if (items.length !== input.items.length || !input.items.every((item) => items.some((saved) => saved.cartItemId === item.id && saved.quantity === item.quantity && saved.unitPrice === item.price && saved.productId === String(item.productId)))) {
+    if (items.length !== input.items.length || !input.items.every((item) => items.some((saved) => saved.cartItemId === item.id && saved.quantity === item.quantity && saved.unitPrice === item.price && saved.productId === String(item.productId) && (!item.variantId || saved.variantId === item.variantId)))) {
       throw new Error('Đơn chờ thanh toán đã có thông tin khác. Vui lòng kiểm tra đơn trong lịch sử.')
     }
     const expected = input.voucherClaimIds ?? []

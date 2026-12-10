@@ -1,8 +1,8 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
-import { addCartItem, deleteCartItem, getCartItems, updateCartQuantity } from '../api/cartApi'
+import { addCartItem, addOrderToCart, deleteCartItem, getCartItems, updateCartQuantity } from '../api/cartApi'
 import type { CartItem } from '../api/cartApi'
-import type { Product } from '../components/ProductCard'
+import type { AddCartInput } from '../api/cartApi'
 import type { RootState } from './store'
 import { layNguoiDungHienTai } from '../api/authApi'
 import { createCodOrder, cleanupCodCart } from '../api/checkoutApi'
@@ -33,7 +33,14 @@ export const loadCart = createAsyncThunk('cart/load', async () => {
   },
 })
 
-export const addToCart = createAsyncThunk('cart/add', (product: Product) => addCartItem(product), {
+export const addToCart = createAsyncThunk('cart/add', (product: AddCartInput) => addCartItem(product), {
+  condition: (_, { getState }) => {
+    const cart = (getState() as RootState).cart
+    return cart.status === 'succeeded' && !cart.saving && cart.userId === layNguoiDungHienTai()?.id
+  },
+})
+
+export const buyAgain = createAsyncThunk('cart/buyAgain', addOrderToCart, {
   condition: (_, { getState }) => {
     const cart = (getState() as RootState).cart
     return cart.status === 'succeeded' && !cart.saving && cart.userId === layNguoiDungHienTai()?.id
@@ -145,7 +152,32 @@ const cartSlice = createSlice({
         if (state.requestId !== action.meta.requestId) return
         state.requestId = null
         state.saving = false
-        state.error = 'Không thêm được sản phẩm. Vui lòng thử lại.'
+        state.error = action.error.message || 'Không thêm được sản phẩm. Vui lòng thử lại.'
+      })
+      .addCase(buyAgain.pending, (state, action) => {
+        state.requestId = action.meta.requestId
+        state.saving = true
+        state.error = ''
+        state.message = ''
+      })
+      .addCase(buyAgain.fulfilled, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return
+        state.requestId = null
+        state.saving = false
+        for (const item of action.payload.items) {
+          const index = state.items.findIndex((entry) => entry.id === item.id)
+          if (index === -1) state.items.push(item)
+          else state.items[index] = item
+        }
+        state.selectedIds = action.payload.items.map((item) => item.id)
+        state.error = action.payload.error
+        state.message = action.payload.error ? '' : 'Đã thêm sản phẩm từ đơn cũ vào giỏ hàng theo giá hiện tại.'
+      })
+      .addCase(buyAgain.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return
+        state.requestId = null
+        state.saving = false
+        state.error = action.error.message || 'Không mua lại được đơn hàng. Vui lòng thử lại.'
       })
       .addCase(changeQuantity.pending, (state, action) => {
         state.requestId = action.meta.requestId
@@ -165,7 +197,7 @@ const cartSlice = createSlice({
         if (state.requestId !== action.meta.requestId) return
         state.requestId = null
         state.saving = false
-        state.error = 'Không cập nhật được số lượng. Vui lòng thử lại.'
+        state.error = action.error.message || 'Không cập nhật được số lượng. Vui lòng thử lại.'
       })
       .addCase(removeFromCart.pending, (state, action) => {
         state.requestId = action.meta.requestId
