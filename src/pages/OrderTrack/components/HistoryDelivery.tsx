@@ -1,84 +1,75 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCheck } from '@fortawesome/free-solid-svg-icons'
+import { orderStatusLabels, type AccountOrder, type TrackingEvent } from '../../../api/orderApi'
 import './HistoryDelivery.scss'
 
-const historyEvents = [
-    {
-        id: 1,
-        time: '16:10',
-        date: '28/10',
-        title: 'Đã đến bưu cục Phú Nhuận',
-        desc: 'GHN Phú Nhuận, TP. Hồ Chí Minh. Kiện hàng đang được phân loại để chuyển sang bước giao đến bạn.',
-        isLatest: true,
-    },
-    {
-        id: 2,
-        time: '15:20',
-        date: '28/10',
-        title: 'Đã bàn giao cho đơn vị vận chuyển',
-        desc: 'Giao Hàng Nhanh (GHN) đã tiếp nhận kiện hàng từ Saponi.',
-        isLatest: false,
-    },
-    {
-        id: 3,
-        time: '15:00',
-        date: '28/10',
-        title: 'Đã đóng gói kiện hàng',
-        desc: 'Saponi đã chuẩn bị và đóng gói sản phẩm để bàn giao cho GHN.',
-        isLatest: false,
-    },
-    {
-        id: 4,
-        time: '14:35',
-        date: '28/10',
-        title: 'Đơn hàng đã được xác nhận',
-        desc: 'Saponi đã xác nhận đơn hàng #SPN-84920 của bạn.',
-        isLatest: false,
-    },
-]
+const NEXT_STEP_COPY: Record<AccountOrder['status'], { title: string; desc: string }> = {
+    pending: { title: 'Tiếp theo: Saponi xác nhận đơn hàng', desc: 'Đơn hàng sẽ sớm được kiểm tra và chuẩn bị.' },
+    confirmed: { title: 'Tiếp theo: Bàn giao đơn vị vận chuyển', desc: 'Kiện hàng đang được đóng gói tại kho Saponi.' },
+    shipping: { title: 'Tiếp theo: Đang giao đến bạn', desc: 'Nhân viên giao hàng sẽ liên hệ trước khi giao.' },
+    delivered: { title: 'Đã giao hàng thành công', desc: 'Cảm ơn bạn đã tin tưởng mua sắm tại Saponi.' },
+    returned: { title: 'Đơn hàng đã trả hàng', desc: 'Yêu cầu trả hàng đã được ghi nhận.' },
+    cancelled: { title: 'Đơn hàng đã huỷ', desc: 'Đơn hàng này đã dừng xử lý.' },
+}
 
-export default function HistoryDelivery() {
+export default function HistoryDelivery({ order, events }: { order: AccountOrder; events: TrackingEvent[] }) {
+    const timelineSource: TrackingEvent[] = events.length > 0
+        ? [...events].reverse()
+        : [{
+            id: order.id,
+            orderId: order.id,
+            status: order.status,
+            title: orderStatusLabels[order.status],
+            description: `Đơn hàng #${order.id} đang ở trạng thái ${orderStatusLabels[order.status].toLowerCase()}.`,
+            location: null,
+            createdAt: order.updatedAt ?? order.createdAt,
+        }]
+
+    const nextStep = NEXT_STEP_COPY[order.status]
+
     return (
         <div className="history-delivery-card">
             <h2>Lịch sử vận chuyển</h2>
             <hr />
 
             <div className="timeline">
-                {historyEvents.map((event) => (
-                    <div key={event.id} className="timeline-item">
-                        <div className={`time-col ${event.isLatest ? 'latest' : ''}`}>
-                            <strong>{event.time}</strong>
-                            <span>{event.date}</span>
-                        </div>
+                {timelineSource.map((event, index) => {
+                    const isLatest = index === 0
+                    const date = new Date(event.createdAt)
+                    const timeText = Number.isNaN(date.getTime()) ? '' : date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+                    const dateText = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })
 
-                        <div className="timeline-node">
-                            <div className={`node-circle ${event.isLatest ? 'latest' : 'done'}`}>
-                                {event.isLatest ?
-                                    (<div className="inner-dot" />)
-                                    :
-                                    (<FontAwesomeIcon icon={faCheck} />)}
+                    return (
+                        <div key={event.id} className="timeline-item">
+                            <div className={`time-col ${isLatest ? 'latest' : ''}`}>
+                                <strong>{timeText}</strong>
+                                <span>{dateText}</span>
                             </div>
-                            <div className="line" />
-                        </div>
 
-                        <div className="content-col">
-                            <div className={`title-row ${event.isLatest ? 'latest' : ''}`}>
-                                <h4>{event.title}</h4>
-                                {event.isLatest && <span className="badge">Mới nhất</span>}
+                            <div className="timeline-node">
+                                <div className={`node-circle ${isLatest ? 'latest' : 'done'}`}>
+                                    {isLatest ? (<div className="inner-dot" />) : (<FontAwesomeIcon icon={faCheck} />)}
+                                </div>
+                                {index < timelineSource.length - 1 && <div className="line" />}
                             </div>
-                            <p>{event.desc}</p>
+
+                            <div className="content-col">
+                                <div className={`title-row ${isLatest ? 'latest' : ''}`}>
+                                    <h4>{event.title}</h4>
+                                    {isLatest && <span className="badge">Mới nhất</span>}
+                                </div>
+                                <p>{event.location ? `${event.location}. ${event.description}` : event.description}</p>
+                            </div>
                         </div>
-                    </div>
-                ))}
+                    )
+                })}
             </div>
 
             <div className="next-step-box">
-                <div className="box-icon">
-
-                </div>
+                <div className="box-icon" />
                 <div className="box-text">
-                    <strong>Tiếp theo: Đang giao đến bạn</strong>
-                    <span>Nhân viên giao hàng sẽ liên hệ trước khi giao.</span>
+                    <strong>{nextStep.title}</strong>
+                    <span>{nextStep.desc}</span>
                 </div>
             </div>
         </div>

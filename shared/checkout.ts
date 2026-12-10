@@ -63,6 +63,7 @@ export interface OrderRecord {
   paymentStatus: string
   shippingMethod: string
   shippingCarrier: string | null
+  trackingCode?: string | null
   subtotal: number
   shippingFee: number
   discount: number

@@ -67,7 +67,7 @@ export default function OrderDetailPage() {
         </div>
 
         {order.status === 'shipping' && <div className="order-detail-tracking">
-          <Link to="/tai-khoan/don-hang/track" state={{ order }} className="order-detail-button">Theo dõi đơn hàng</Link>
+          <Link to={'/tai-khoan/don-hang/track?orderId=' + encodeURIComponent(order.id)} state={{ order }} className="order-detail-button">Theo dõi đơn hàng</Link>
         </div>}
 
         <OrderRecipientInfo order={order} />

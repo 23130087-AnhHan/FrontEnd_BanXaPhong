@@ -292,3 +292,20 @@ export async function markOrderReturned(id: string, input: ReturnOrderInput): Pr
   if (currentUserId() !== userId) throw new Error('Tài khoản đã thay đổi. Vui lòng tải lại đơn hàng.')
   return returnedOrder
 }
+
+export interface TrackingEvent {
+  id: string
+  orderId: string
+  status: OrderRecord['status']
+  title: string
+  description: string
+  location: string | null
+  createdAt: string
+}
+
+export async function getOrderTrackingEvents(orderId: string): Promise<TrackingEvent[]> {
+  const events = await accountRequest<TrackingEvent[]>('/trackingEvents' + accountFilter('orderId', orderId))
+  return events
+    .filter((event) => event.orderId === orderId)
+    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
+}
