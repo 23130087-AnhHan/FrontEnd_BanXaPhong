@@ -82,10 +82,10 @@ export default function AccountDropdown({ nguoiDung, onDangXuat }: AccountDropdo
               <Icon icon={faLocationDot} />
               Sổ địa chỉ
             </Link>
-            <button type="button" onClick={() => setIsOpen(false)}>
+            <Link to="/hobby" onClick={() => setIsOpen(false)}>
               <Icon icon={faHeart} />
               Sản phẩm đã thích
-            </button>
+            </Link>
           </div>
 
           <div className="account-footer">

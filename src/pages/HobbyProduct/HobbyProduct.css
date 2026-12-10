@@ -3,6 +3,94 @@
     margin: 24px auto;
 }
 
+.hobby-container .section-header {
+    margin-bottom: 28px;
+}
+
+.hobby-container .section-title {
+    color: #334537;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 36px;
+}
+
+.hobby-container .section-badge {
+    margin-top: 8px;
+    color: #717a6c;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 22px;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.empty-hobby {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 340px;
+    padding: 48px 24px;
+    border: 1px solid #e4e7de;
+    border-radius: 16px;
+    background: #fff;
+    text-align: center;
+}
+
+.empty-hobby-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 6px;
+    border-radius: 50%;
+    background: #eef2e9;
+    color: #485c48;
+}
+
+.empty-hobby-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.empty-hobby h3 {
+    margin: 0;
+    color: #334537;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
+}
+
+.empty-hobby p {
+    max-width: 430px;
+    margin: 0;
+    color: #717a6c;
+    font-size: 14px;
+    line-height: 22px;
+}
+
+.empty-hobby-link {
+    margin-top: 8px;
+    padding: 12px 22px;
+    border-radius: 8px;
+    background: #405640;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.empty-hobby-link:hover {
+    background: #324532;
+}
+
+.empty-hobby-link:focus-visible {
+    outline: 2px solid #73866e;
+    outline-offset: 3px;
+}
+
 .bot-hobby {
     display: flex;
     flex-direction: row;
