@@ -38,7 +38,7 @@ export default function ReturnProducts({
         order.products.map((product) => ({
             ...product,
             selected: false,
-            returnQuantity: 1,
+            returnQuantity: product.quantity,
         })),
     )
     const selectedItems = items.filter((item) => item.selected)

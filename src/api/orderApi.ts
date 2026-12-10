@@ -184,6 +184,7 @@ export async function markOrderReturned(id: string, input: ReturnOrderInput): Pr
   const orderItems = await accountRequest<OrderItem[]>('/orderItems' + accountFilter('orderId', order.id))
   const returnItems: ReturnOrderItem[] = input.items.map((selected) => {
     const orderedItem = orderItems.find((item) => item.id === selected.orderItemId && item.orderId === order.id)
+    if (!orderedItem) throw new Error('Sản phẩm chọn trả không thuộc đơn hàng này.')
     return {
       orderItemId: orderedItem.id,
       productId: orderedItem.productId,
@@ -203,22 +204,91 @@ export async function markOrderReturned(id: string, input: ReturnOrderInput): Pr
     accountHolder,
   }
   const returnedAt = new Date().toISOString()
+  const returnData = {
+    status: 'returned' as const,
+    returnItems,
+    returnReasonId: reason.id,
+    returnReason: reason.label,
+    returnDescription: description,
+    refundAmount,
+    refundInfo,
+    returnedAt,
+    updatedAt: returnedAt,
+  }
 
-  const updatedOrder = await accountRequest<OrderRecord>(orderPath, {
+  const returnAll = orderItems.every((item) =>
+    returnItems.some((selected) => selected.orderItemId === item.id && selected.quantity >= item.quantity),
+  )
+
+  if (returnAll) {
+    const updatedOrder = await accountRequest<OrderRecord>(orderPath, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(returnData),
+    })
+    if (currentUserId() !== userId) throw new Error('Tài khoản đã thay đổi. Vui lòng tải lại đơn hàng.')
+    return updatedOrder
+  }
+
+  const { id: _ignoredOrderId, ...orderRest } = order
+  const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 250))
+  const returnedOrder = await accountRequest<OrderRecord>('/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      ...orderRest,
+      ...returnData,
+      subtotal: refundAmount,
+      shippingFee: 0,
+      discount: 0,
+      shippingDiscount: 0,
+      vouchers: [],
+      totalAmount: refundAmount,
+      createdAt: returnedAt,
+    }),
+  })
+  await pause()
+
+  for (const item of returnItems) {
+    const orderedItem = orderItems.find((o) => o.id === item.orderItemId)!
+    if (item.quantity >= orderedItem.quantity) {
+      await accountRequest('/orderItems/' + encodeURIComponent(item.orderItemId), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId: returnedOrder.id }),
+      })
+      await pause()
+    } else {
+      await accountRequest('/orderItems/' + encodeURIComponent(item.orderItemId), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quantity: orderedItem.quantity - item.quantity }),
+      })
+      await pause()
+      await accountRequest('/orderItems', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderId: returnedOrder.id,
+          productId: item.productId,
+          variantId: item.variantId,
+          unitPrice: item.unitPrice,
+          quantity: item.quantity,
+        }),
+      })
+      await pause()
+    }
+  }
+
+  await accountRequest<OrderRecord>(orderPath, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      status: 'returned',
-      returnItems,
-      returnReasonId: reason.id,
-      returnReason: reason.label,
-      returnDescription: description,
-      refundAmount,
-      refundInfo,
-      returnedAt,
+      subtotal: Math.max(0, order.subtotal - refundAmount),
+      totalAmount: Math.max(0, order.totalAmount - refundAmount),
       updatedAt: returnedAt,
     }),
   })
   if (currentUserId() !== userId) throw new Error('Tài khoản đã thay đổi. Vui lòng tải lại đơn hàng.')
-  return updatedOrder
+  return returnedOrder
 }
