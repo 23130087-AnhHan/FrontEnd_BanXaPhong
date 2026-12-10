@@ -116,7 +116,7 @@ export default function CheckoutPage() {
     if (submitting.current || loading || error || saving || vouchers.loading || vouchers.error || !cartReady || products.length === 0 || products.length !== draft.cartItemIds.length || layNguoiDungHienTai()?.id !== userId) return
     submitting.current = true
     setMessage('')
-    const checkoutKey = JSON.stringify({ items: products.map(({ id, productId, unit, quantity, price }) => ({ id, productId, unit, quantity, price })), shipping, addressId: draft.addressId, note: draft.note, method: draft.paymentMethod, vouchers: vouchers.selectedIds.slice().sort() })
+    const checkoutKey = JSON.stringify({ items: products.map(({ id, productId, variantId, unit, quantity, price }) => ({ id, productId, variantId, unit, quantity, price })), shipping, addressId: draft.addressId, note: draft.note, method: draft.paymentMethod, vouchers: vouchers.selectedIds.slice().sort() })
     const checkoutId = draft.checkoutId && draft.checkoutKey === checkoutKey ? draft.checkoutId : crypto.randomUUID()
     const nextDraft = { ...draft, checkoutId, checkoutKey }
     setDraft(nextDraft)

@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+import type { AppDispatch, RootState } from '../../store/store'
+import { buyAgain } from '../../store/cartSlice'
+import { layNguoiDungHienTai } from '../../api/authApi'
 import { canCancelOrder, getOrder } from '../../api/orderApi'
 import type { AccountOrder } from '../../api/orderApi'
 import { faArrowLeft } from '@fortawesome/free-solid-svg-icons/faArrowLeft'
@@ -14,10 +18,19 @@ import './OrderDetailPage.css'
 
 export default function OrderDetailPage() {
   const { orderId } = useParams()
+  const navigate = useNavigate()
+  const dispatch = useDispatch<AppDispatch>()
+  const { status: cartStatus, saving } = useSelector((state: RootState) => state.cart)
   const [order, setOrder] = useState<AccountOrder | null>(null)
   const [loading, setLoading] = useState(Boolean(orderId))
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
+
+  async function handleBuyAgain() {
+    if (!order) return
+    const result = await dispatch(buyAgain(order.id))
+    if (buyAgain.fulfilled.match(result) && layNguoiDungHienTai()?.id === order.userId) navigate('/gio-hang')
+  }
 
   useEffect(() => {
     if (!orderId) return
@@ -69,9 +82,9 @@ export default function OrderDetailPage() {
           {canCancelOrder(order.status) && <Link to={'/tai-khoan/don-hang/cancel/' + encodeURIComponent(order.id)} className="order-detail-button order-detail-cancel">
             <Icon icon={faXmark} />Hủy đơn
           </Link>}
-          {(order.status === 'delivered' || order.status === 'cancelled') && <Link to="/gio-hang" className="order-detail-button order-detail-button-primary" reloadDocument>
-            <Icon icon={faRepeat} />Mua lại
-          </Link>}
+          {(order.status === 'delivered' || order.status === 'cancelled') && <button type="button" className="order-detail-button order-detail-button-primary" disabled={saving || cartStatus !== 'succeeded'} onClick={handleBuyAgain}>
+            <Icon icon={faRepeat} />{saving ? 'Đang thêm vào giỏ...' : 'Mua lại'}
+          </button>}
         </div>
       </div>
     </div>

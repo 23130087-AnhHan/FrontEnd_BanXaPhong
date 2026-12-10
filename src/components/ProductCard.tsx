@@ -1,5 +1,6 @@
 export interface Product {
     id: string | number
+    variantId?: string
     name: string
     price: number
     oldPrice?: number | null
@@ -34,8 +35,7 @@ export default function ProductCard({ product }: { product: Product }) {
     const navigate = useNavigate()
     const location = useLocation()
     const user = layNguoiDungHienTai()
-    const { items, status, saving } = useSelector((state: RootState) => state.cart)
-    const quantity = items.find((item) => String(item.productId) === String(product.id))?.quantity ?? 0
+    const { status, saving } = useSelector((state: RootState) => state.cart)
     const wishlistItems = useSelector((state: RootState) => state.wishlist.items)
     const isHobby = wishlistItems.some((p) => String(p.id) === String(product.id))
 
@@ -112,13 +112,13 @@ export default function ProductCard({ product }: { product: Product }) {
                         className="btn-cart"
                         type="button"
                         aria-label={'Thêm ' + product.name + ' vào giỏ hàng'}
-                        disabled={product.inStock === false || (Boolean(user) && (status !== 'succeeded' || saving || quantity >= 99))}
+                        disabled={product.inStock === false || (Boolean(user) && (status !== 'succeeded' || saving))}
                         onClick={addProduct}
                     >
                         <FontAwesomeIcon icon={faBagShopping} />
                         {product.inStock === false ? 'Hết hàng' : 'Thêm giỏ'}
                     </button>
-                    <button className="btn-buy" type="button" onClick={buyNow}>
+                    <button className="btn-buy" type="button" disabled={product.inStock === false || (Boolean(user) && (status !== 'succeeded' || saving))} onClick={buyNow}>
                         Mua ngay
                     </button>
                 </div>

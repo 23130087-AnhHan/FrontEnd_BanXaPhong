@@ -28,7 +28,7 @@ export default function ProductDetailPage() {
         </nav>
         <div className="product-detail-overview">
           <ProductGallery images={images} productName={product.name} />
-          <ProductInfo product={product} variants={variants} primaryImage={primaryImage} />
+          <ProductInfo key={product.id} product={product} variants={variants} primaryImage={primaryImage} />
         </div>
         <ProductDescription description={product.description} />
         <ProductReviews key={product.id} productId={product.id} reviewCount={product.reviewCount} rating={product.rating} onReviewSubmitted={updateProductRating} />

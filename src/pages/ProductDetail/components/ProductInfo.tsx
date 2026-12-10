@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { faBagShopping, faCircleCheck, faMinus, faPlus, faRotateLeft, faStar, faTruck } from '@fortawesome/free-solid-svg-icons'
 import type { ProductDetailData, ProductVariantData } from '../../../api/productApi'
 import { layNguoiDungHienTai } from '../../../api/authApi'
-import { addToCart } from '../../../store/cartSlice'
+import { addToCart, clearFeedback } from '../../../store/cartSlice'
+import { variantUnit } from '../../../../shared/cartVariants.ts'
 import { showLoginNotice } from '../../../store/notificationSlice'
 import type { AppDispatch, RootState } from '../../../store/store'
 import Icon from '../../../components/Icon'
@@ -20,34 +21,30 @@ export default function ProductInfo({ product, variants = [], primaryImage = '' 
   const dispatch = useDispatch<AppDispatch>()
   const navigate = useNavigate()
   const location = useLocation()
-  const { saving } = useSelector((state: RootState) => state.cart)
+  const { saving, status } = useSelector((state: RootState) => state.cart)
+  const busy = saving || (Boolean(layNguoiDungHienTai()) && status !== 'succeeded')
 
   const [selectedVariantId, setSelectedVariantId] = useState<string>('')
   const [quantity, setQuantity] = useState(1)
 
-  useEffect(() => {
-    const defaultVariant = variants.find((v) => v.isDefault) || variants[0]
-    if (defaultVariant) {
-      setSelectedVariantId(defaultVariant.id)
-    }
-  }, [variants])
-
-  const selectedVariant = variants.find((v) => v.id === selectedVariantId) || variants[0] || null
+  const selectedVariant = variants.find((v) => v.id === selectedVariantId) || variants.find((v) => v.isDefault) || variants[0] || null
 
   const currentPrice = selectedVariant ? selectedVariant.price : product.price
   const currentOldPrice = selectedVariant ? selectedVariant.oldPrice : product.oldPrice
   const discount = currentOldPrice ? Math.round((1 - currentPrice / currentOldPrice) * 100) : null
   const currentSku = selectedVariant ? selectedVariant.sku : product.id
-  const inStock = selectedVariant ? selectedVariant.stock > 0 : true
-  const maxStock = selectedVariant?.stock ?? 99
+  const inStock = Boolean(selectedVariant && selectedVariant.stock > 0)
+  const maxStock = Math.min(99, selectedVariant?.stock ?? 0)
 
   function taoSanPhamGioHang() {
     return {
       id: product.id,
+      variantId: selectedVariant?.id,
+      quantity,
       name: product.name,
       price: currentPrice,
       oldPrice: currentOldPrice,
-      unit: selectedVariant ? `${selectedVariant.weightGrams}g` : 'bánh 100g',
+      unit: selectedVariant ? variantUnit(selectedVariant) : 'Mặc định',
       image: primaryImage,
       inStock,
     }
@@ -61,14 +58,17 @@ export default function ProductInfo({ product, variants = [], primaryImage = '' 
     dispatch(addToCart(taoSanPhamGioHang()))
   }
 
-  function handleBuyNow() {
-    if (!layNguoiDungHienTai()) {
+  async function handleBuyNow() {
+    const user = layNguoiDungHienTai()
+    if (!user) {
       dispatch(showLoginNotice({ message: 'Vui lòng đăng nhập để mua sản phẩm.', from: location.pathname + location.search }))
       return
     }
-    dispatch(addToCart(taoSanPhamGioHang())).then(() => {
-      navigate('/gio-hang')
-    })
+    const result = await dispatch(addToCart(taoSanPhamGioHang()))
+    if (addToCart.fulfilled.match(result) && layNguoiDungHienTai()?.id === user.id) {
+      dispatch(clearFeedback())
+      navigate('/thanh-toan', { state: { userId: user.id, cartItemIds: [result.payload.id] } })
+    }
   }
 
   return (
@@ -104,8 +104,11 @@ export default function ProductInfo({ product, variants = [], primaryImage = '' 
           <legend>Trọng lượng</legend>
           <div className="product-info-weight-options">
             {variants.map((v) => (
-              <button key={v.id} type="button" className={selectedVariant?.id === v.id ? 'active' : ''} onClick={() => setSelectedVariantId(v.id)}>
-                {v.weightGrams}g
+              <button key={v.id} type="button" disabled={busy} className={selectedVariant?.id === v.id ? 'active' : ''} onClick={() => {
+                setSelectedVariantId(v.id)
+                setQuantity((current) => Math.min(current, Math.max(1, Math.min(99, v.stock))))
+              }}>
+                {variantUnit(v)}
               </button>
             ))}
           </div>
@@ -115,21 +118,21 @@ export default function ProductInfo({ product, variants = [], primaryImage = '' 
       <div className="product-info-quantity">
         <span id="product-quantity-label">Số lượng:</span>
         <div className="product-info-quantity-control" role="group" aria-labelledby="product-quantity-label">
-          <button type="button" aria-label="Giảm số lượng" disabled={quantity === 1} onClick={() => setQuantity(quantity - 1)}>
+          <button type="button" aria-label="Giảm số lượng" disabled={busy || quantity === 1} onClick={() => setQuantity(quantity - 1)}>
             <Icon icon={faMinus} />
           </button>
           <output aria-live="polite" aria-label="Số lượng sản phẩm">{quantity}</output>
-          <button type="button" aria-label="Tăng số lượng" disabled={quantity >= maxStock} onClick={() => setQuantity(quantity + 1)}>
+          <button type="button" aria-label="Tăng số lượng" disabled={busy || quantity >= maxStock} onClick={() => setQuantity(quantity + 1)}>
             <Icon icon={faPlus} />
           </button>
         </div>
       </div>
 
       <div className="product-info-actions">
-        <button type="button" className="product-info-cart" disabled={saving || !inStock} onClick={handleAddToCart}>
+        <button type="button" className="product-info-cart" disabled={busy || !inStock} onClick={handleAddToCart}>
           <Icon icon={faBagShopping} /> {saving ? 'Đang thêm...' : 'Thêm vào giỏ'}
         </button>
-        <button type="button" className="product-info-buy" disabled={saving || !inStock} onClick={handleBuyNow}>
+        <button type="button" className="product-info-buy" disabled={busy || !inStock} onClick={handleBuyNow}>
           Mua ngay
         </button>
       </div>

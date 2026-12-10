@@ -82,7 +82,7 @@ export default function CartTable({ products, busy, selectedIds, onToggle, onTog
                   <span>{product.quantity}</span>
                   <button
                     type="button"
-                    disabled={busy || product.quantity >= 99}
+                    disabled={busy || product.quantity >= Math.min(99, product.stock ?? 99)}
                     onClick={() => onQuantityChange(product.id, product.quantity + 1)}
                     aria-label={'Tăng số lượng ' + product.name}
                   ><Icon icon={faPlus} /></button>

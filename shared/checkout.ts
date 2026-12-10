@@ -6,12 +6,14 @@ export interface CartItem {
   id: string
   userId?: string
   productId: string | number
+  variantId?: string
   name: string
   price: number
-  oldPrice?: number
+  oldPrice?: number | null
   unit: string
   image: string
   quantity: number
+  stock?: number
 }
 
 export interface ShippingAddress {
