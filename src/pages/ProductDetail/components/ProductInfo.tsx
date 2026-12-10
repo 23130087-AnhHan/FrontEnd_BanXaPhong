@@ -101,7 +101,7 @@ export default function ProductInfo({ product, variants = [], primaryImage = '' 
 
       {variants.length > 0 && (
         <fieldset className="product-info-weights">
-          <legend>Trọng lượng</legend>
+          <legend>{variants.some((variant) => variant.unit) ? 'Phân loại' : 'Trọng lượng'}</legend>
           <div className="product-info-weight-options">
             {variants.map((v) => (
               <button key={v.id} type="button" disabled={busy} className={selectedVariant?.id === v.id ? 'active' : ''} onClick={() => {
