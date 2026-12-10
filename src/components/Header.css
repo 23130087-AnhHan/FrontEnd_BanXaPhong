@@ -1,5 +1,5 @@
-html {
-  scroll-padding-top: 80px;
+:is(main, footer) :is([id], a, button, input, select, textarea) {
+  scroll-margin-top: 80px;
 }
 
 .header {
@@ -243,8 +243,8 @@ html {
 }
 
 @media (max-width: 1059px) {
-  html {
-    scroll-padding-top: 122px;
+  :is(main, footer) :is([id], a, button, input, select, textarea) {
+    scroll-margin-top: 122px;
   }
 
   .header-container {

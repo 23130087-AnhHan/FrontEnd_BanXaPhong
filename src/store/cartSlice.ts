@@ -136,7 +136,6 @@ const cartSlice = createSlice({
         state.requestId = action.meta.requestId
         state.saving = true
         state.error = ''
-        state.message = ''
       })
       .addCase(addToCart.fulfilled, (state, action) => {
         if (state.requestId !== action.meta.requestId) return
@@ -152,13 +151,13 @@ const cartSlice = createSlice({
         if (state.requestId !== action.meta.requestId) return
         state.requestId = null
         state.saving = false
+        state.message = ''
         state.error = action.error.message || 'Không thêm được sản phẩm. Vui lòng thử lại.'
       })
       .addCase(buyAgain.pending, (state, action) => {
         state.requestId = action.meta.requestId
         state.saving = true
         state.error = ''
-        state.message = ''
       })
       .addCase(buyAgain.fulfilled, (state, action) => {
         if (state.requestId !== action.meta.requestId) return
@@ -177,13 +176,13 @@ const cartSlice = createSlice({
         if (state.requestId !== action.meta.requestId) return
         state.requestId = null
         state.saving = false
+        state.message = ''
         state.error = action.error.message || 'Không mua lại được đơn hàng. Vui lòng thử lại.'
       })
       .addCase(changeQuantity.pending, (state, action) => {
         state.requestId = action.meta.requestId
         state.saving = true
         state.error = ''
-        state.message = ''
       })
       .addCase(changeQuantity.fulfilled, (state, action) => {
         if (state.requestId !== action.meta.requestId) return
@@ -197,13 +196,13 @@ const cartSlice = createSlice({
         if (state.requestId !== action.meta.requestId) return
         state.requestId = null
         state.saving = false
+        state.message = ''
         state.error = action.error.message || 'Không cập nhật được số lượng. Vui lòng thử lại.'
       })
       .addCase(removeFromCart.pending, (state, action) => {
         state.requestId = action.meta.requestId
         state.saving = true
         state.error = ''
-        state.message = ''
       })
       .addCase(removeFromCart.fulfilled, (state, action) => {
         if (state.requestId !== action.meta.requestId) return
@@ -217,6 +216,7 @@ const cartSlice = createSlice({
         if (state.requestId !== action.meta.requestId) return
         state.requestId = null
         state.saving = false
+        state.message = ''
         state.error = 'Không xóa được sản phẩm. Vui lòng thử lại.'
       })
       .addCase(checkoutCod.pending, (state, action) => {

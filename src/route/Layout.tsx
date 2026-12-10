@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { Link, Outlet, ScrollRestoration } from 'react-router-dom'
 import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck'
 import { faCircleExclamation } from '@fortawesome/free-solid-svg-icons/faCircleExclamation'
-import { faBagShopping } from '@fortawesome/free-solid-svg-icons/faBagShopping'
 import { faXmark } from '@fortawesome/free-solid-svg-icons/faXmark'
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons/faArrowRight'
 import { faTrashCan } from '@fortawesome/free-solid-svg-icons/faTrashCan'
@@ -22,7 +21,7 @@ export default function Layout() {
   const dispatch = useDispatch<AppDispatch>()
   const { items, saving, error, message } = useSelector((state: RootState) => state.cart)
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0)
-  const removed = !saving && !error && message === 'Đã xóa sản phẩm khỏi giỏ hàng.'
+  const removed = !error && message === 'Đã xóa sản phẩm khỏi giỏ hàng.'
 
   useEffect(() => {
     function syncCart() {
@@ -52,19 +51,19 @@ export default function Layout() {
   return (
     <>
       <Header cartCount={cartCount} />
-      {(saving || error || message) && (
+      {(error || message) && (
         <aside className={'cart-feedback' + (error ? ' cart-feedback-error' : removed ? ' cart-feedback-removed' : '')} role={error ? 'alert' : 'status'} aria-atomic="true">
-          <span className="cart-feedback-icon"><Icon icon={error ? faCircleExclamation : saving ? faBagShopping : removed ? faTrashCan : faCheck} /></span>
+          <span className="cart-feedback-icon"><Icon icon={error ? faCircleExclamation : removed ? faTrashCan : faCheck} /></span>
           <div className="cart-feedback-content">
-            <strong>{error ? 'Chưa thể cập nhật giỏ hàng' : saving ? 'Đang cập nhật giỏ hàng' : removed ? 'Đã xóa sản phẩm' : message.startsWith('Đã thêm ') ? 'Đã thêm vào giỏ hàng' : 'Đã cập nhật giỏ hàng'}</strong>
-            <p>{error || (saving ? 'Vui lòng chờ trong giây lát...' : message)}</p>
-            {!saving && (error ? (
+            <strong>{error ? 'Chưa thể cập nhật giỏ hàng' : removed ? 'Đã xóa sản phẩm' : message.startsWith('Đã thêm ') ? 'Đã thêm vào giỏ hàng' : 'Đã cập nhật giỏ hàng'}</strong>
+            <p>{error || message}</p>
+            {error ? (
               <button type="button" className="cart-feedback-link" onClick={() => dispatch(loadCart())}>Tải lại giỏ <Icon icon={faArrowRight} /></button>
             ) : (
               <Link to="/gio-hang" className="cart-feedback-link" onClick={() => { dispatch(clearFeedback()); window.scrollTo(0, 0) }}>Xem giỏ hàng <Icon icon={faArrowRight} /></Link>
-            ))}
+            )}
           </div>
-          {!saving && <button type="button" className="cart-feedback-close" aria-label="Đóng thông báo giỏ hàng" onClick={() => dispatch(clearFeedback())}><Icon icon={faXmark} /></button>}
+          <button type="button" className="cart-feedback-close" aria-label="Đóng thông báo giỏ hàng" onClick={() => dispatch(clearFeedback())}><Icon icon={faXmark} /></button>
         </aside>
       )}
       <LoginNotice />
