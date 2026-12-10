@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { AppDispatch, RootState } from '../../store/store'
 import { loadProducts } from '../../components/ProductSlice'
 import SelectSort from "../ProductFilter/components/Select"
@@ -11,6 +11,7 @@ import HobbyTitle from "./components/HobbyTitle"
 
 export default function HobbyProduct() {
     const dispatch = useDispatch<AppDispatch>()
+    const navigate = useNavigate()
     const [searchParams, setSearchParams] = useSearchParams()
     const products = useSelector((state: RootState) => state.wishlist.items)
     const { items: allProducts, status } = useSelector((state: RootState) => state.products)
@@ -48,7 +49,7 @@ export default function HobbyProduct() {
             <div className="bot-hobby">
                 <span className="bot-content">Bạn đã xem {products.length} sản phẩm yêu thích</span>
                 <div>
-                    <button className="btn-filter-reset">Tiếp tục mua sắm</button>
+                    <button type="button" className="btn-filter-reset" onClick={() => navigate('/products')}>Tiếp tục mua sắm</button>
                 </div>
             </div>
         </div>
