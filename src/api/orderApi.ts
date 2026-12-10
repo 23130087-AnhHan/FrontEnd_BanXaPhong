@@ -89,6 +89,7 @@ export async function cancelOrder(id: string, input: CancelOrderInput): Promise<
     throw new Error('Tài khoản đã thay đổi')
   if (order.status === 'cancelled') 
     return order
+  if (!canCancelOrder(order.status)) throw new Error('Đơn hàng đã chuyển trạng thái và không thể huỷ.')
 
   const cancelledAt = new Date().toISOString()
   const cancelledOrder = await accountRequest<OrderRecord>(orderPath, {
