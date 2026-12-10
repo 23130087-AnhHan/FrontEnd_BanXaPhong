@@ -3,27 +3,61 @@ import type { AccountOrder } from '../../../api/orderApi'
 import ReturnItem from './ReturnItem'
 import './ReturnProducts.css'
 
+export type SelectedReturnItem = {
+    orderItemId: string
+    productId: string
+    variantId: string
+    name: string
+    unitPrice: number
+    quantity: number
+}
+
 type ReturnProduct = AccountOrder['products'][number] & { selected: boolean; returnQuantity: number }
 
-export default function ReturnProducts({ order, onSelectedProductIdsChange }: { order: AccountOrder; onSelectedProductIdsChange: (ids: string[]) => void }) {
-    const [items, setItems] = useState<ReturnProduct[]>(() => order.products.map((product) => ({
-        ...product,
-        selected: false,
-        returnQuantity: 1,
-    })))
+function toSelectedItems(items: ReturnProduct[]): SelectedReturnItem[] {
+    return items
+        .filter((item) => item.selected)
+        .map((item) => ({
+            orderItemId: item.id,
+            productId: item.productId,
+            variantId: item.variantId,
+            name: item.name,
+            unitPrice: item.unitPrice,
+            quantity: item.returnQuantity,
+        }))
+}
+
+export default function ReturnProducts({
+    order,
+    onSelectedItemsChange,
+}: {
+    order: AccountOrder
+    onSelectedItemsChange: (items: SelectedReturnItem[]) => void
+}) {
+    const [items, setItems] = useState<ReturnProduct[]>(() =>
+        order.products.map((product) => ({
+            ...product,
+            selected: false,
+            returnQuantity: product.quantity,
+        })),
+    )
     const selectedItems = items.filter((item) => item.selected)
     const selectedQuantity = selectedItems.reduce((sum, item) => sum + item.returnQuantity, 0)
 
     function toggleItem(id: string) {
-        const next = items.map((item) => item.id === id ? { ...item, selected: !item.selected } : item)
+        const next = items.map((item) => (item.id === id ? { ...item, selected: !item.selected } : item))
         setItems(next)
-        onSelectedProductIdsChange(next.filter((item) => item.selected).map((item) => item.id))
+        onSelectedItemsChange(toSelectedItems(next))
     }
 
     function changeQuantity(id: string, delta: number) {
-        setItems((current) => current.map((item) => item.id === id
-            ? { ...item, returnQuantity: Math.max(1, Math.min(item.quantity, item.returnQuantity + delta)) }
-            : item))
+        const next = items.map((item) =>
+            item.id === id
+                ? { ...item, returnQuantity: Math.max(1, Math.min(item.quantity, item.returnQuantity + delta)) }
+                : item,
+        )
+        setItems(next)
+        onSelectedItemsChange(toSelectedItems(next))
     }
 
     return (

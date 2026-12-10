@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch, RootState } from '../../store/store'
 import { buyAgain } from '../../store/cartSlice'
 import { layNguoiDungHienTai } from '../../api/authApi'
-import { canCancelOrder, getOrder } from '../../api/orderApi'
+import { canCancelOrder, formatMoney, getOrder } from '../../api/orderApi'
 import type { AccountOrder } from '../../api/orderApi'
 import { faArrowLeft } from '@fortawesome/free-solid-svg-icons/faArrowLeft'
 import { faXmark } from '@fortawesome/free-solid-svg-icons/faXmark'
@@ -67,12 +67,54 @@ export default function OrderDetailPage() {
         </div>
 
         {order.status === 'shipping' && <div className="order-detail-tracking">
-          <Link to="/tai-khoan/don-hang/track" state={{ order }} className="order-detail-button">Theo dõi đơn hàng</Link>
+          <Link to={'/tai-khoan/don-hang/track?orderId=' + encodeURIComponent(order.id)} state={{ order }} className="order-detail-button">Theo dõi đơn hàng</Link>
         </div>}
 
         <OrderRecipientInfo order={order} />
         <OrderDetailProducts order={order} />
         <OrderPaymentSummary order={order} />
+
+        {order.status === 'returned' && (order.returnReason || order.returnItems?.length || order.refundInfo) && (
+          <section className="order-detail-panel" aria-labelledby="order-return-info-title">
+            <div className="order-detail-panel-title">
+              <h2 id="order-return-info-title">Thông tin trả hàng &amp; hoàn tiền</h2>
+            </div>
+            <dl className="order-detail-costs">
+              {order.returnItems && order.returnItems.length > 0 && (
+                <div>
+                  <dt>Sản phẩm chọn trả</dt>
+                  <dd>
+                    {order.returnItems.map((item) => `${item.name || item.productId} (x${item.quantity})`).join(', ')}
+                  </dd>
+                </div>
+              )}
+              {order.returnReason && (
+                <div>
+                  <dt>Lý do trả hàng</dt>
+                  <dd>{order.returnReason}</dd>
+                </div>
+              )}
+              {order.returnDescription && (
+                <div>
+                  <dt>Mô tả chi tiết</dt>
+                  <dd>{order.returnDescription}</dd>
+                </div>
+              )}
+              {order.refundInfo && (
+                <div>
+                  <dt>Tài khoản hoàn tiền</dt>
+                  <dd>{order.refundInfo.bankName} · {order.refundInfo.accountNumber} · {order.refundInfo.accountHolder}</dd>
+                </div>
+              )}
+              {order.refundAmount != null && (
+                <div>
+                  <dt>Số tiền hoàn dự kiến</dt>
+                  <dd>{formatMoney(order.refundAmount)}</dd>
+                </div>
+              )}
+            </dl>
+          </section>
+        )}
 
         <div className="order-detail-actions">
           {order.status === 'pending' && order.paymentMethod === 'vnpay' && order.paymentStatus !== 'paid' && order.checkoutStatus === 'complete' && <Link to={'/thanh-toan/vnpay/ket-qua?orderId=' + encodeURIComponent(order.id)} className="order-detail-button order-detail-button-primary">Thanh toán VNPay</Link>}

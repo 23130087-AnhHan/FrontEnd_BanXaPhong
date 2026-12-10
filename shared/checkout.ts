@@ -36,6 +36,23 @@ export interface PaymentAttempt {
   transactionNo?: string
 }
 
+export interface ReturnOrderItem {
+  orderItemId: string
+  productId: string
+  variantId: string
+  name: string
+  unitPrice: number
+  quantity: number
+}
+
+export interface RefundInfo {
+  method: 'bank_transfer'
+  bank: string
+  bankName: string
+  accountNumber: string
+  accountHolder: string
+}
+
 export interface OrderRecord {
   id: string
   userId: string
@@ -46,6 +63,7 @@ export interface OrderRecord {
   paymentStatus: string
   shippingMethod: string
   shippingCarrier: string | null
+  trackingCode?: string | null
   subtotal: number
   shippingFee: number
   discount: number
@@ -56,6 +74,13 @@ export interface OrderRecord {
   cancelReason?: string | null
   cancelNote?: string | null
   cancelledAt?: string | null
+  returnItems?: ReturnOrderItem[]
+  returnReasonId?: string | null
+  returnReason?: string | null
+  returnDescription?: string | null
+  refundAmount?: number | null
+  refundInfo?: RefundInfo | null
+  returnedAt?: string | null
   updatedAt?: string
   createdAt: string
   estimatedDeliveryAt: string | null

@@ -9462,10 +9462,10 @@
       "paymentMethod": "cod",
       "paymentStatus": "paid",
       "shippingMethod": "standard",
-      "subtotal": 541600,
+      "subtotal": 291600,
       "shippingFee": 0,
       "discount": 25000,
-      "totalAmount": 516600,
+      "totalAmount": 266600,
       "note": null,
       "shippingCarrier": "GHN",
       "trackingCode": "SAP100004",
@@ -9474,7 +9474,7 @@
       "cancelNote": null,
       "cancelledAt": null,
       "createdAt": "2026-10-17T18:47:00",
-      "updatedAt": "2026-10-20T18:47:00"
+      "updatedAt": "2026-12-10T17:17:06.047Z"
     },
     {
       "id": "SPN-2026-005",
@@ -9714,7 +9714,7 @@
         "detailAddress": "Số 103 đường Minh Họa, tòa nhà Test",
         "email": "doanngocvinhhung@saponi.test"
       },
-      "status": "delivered",
+      "status": "returned",
       "paymentMethod": "vnpay",
       "paymentStatus": "paid",
       "shippingMethod": "standard",
@@ -9730,7 +9730,29 @@
       "cancelNote": null,
       "cancelledAt": null,
       "createdAt": "2026-10-16T16:47:00",
-      "updatedAt": "2026-10-19T16:47:00"
+      "updatedAt": "2026-12-10T16:46:19.899Z",
+      "returnItems": [
+        {
+          "orderItemId": "oi0024",
+          "productId": "XP040",
+          "variantId": "VAR-XP040-120",
+          "name": "Xà bông handmade Khổ qua Tràm trà",
+          "unitPrice": 69000,
+          "quantity": 1
+        }
+      ],
+      "returnReasonId": "other",
+      "returnReason": "Lý do khác",
+      "returnDescription": "bị hư",
+      "refundAmount": 69000,
+      "refundInfo": {
+        "method": "bank_transfer",
+        "bank": "vcb",
+        "bankName": "Vietcombank",
+        "accountNumber": "123455",
+        "accountHolder": "Hung"
+      },
+      "returnedAt": "2026-12-10T16:46:19.899Z"
     },
     {
       "id": "SPN-2026-013",
@@ -10307,6 +10329,62 @@
       "cancelledAt": null,
       "createdAt": "2026-09-25T18:47:00",
       "updatedAt": "2026-09-27T18:47:00"
+    },
+    {
+      "userId": "u04",
+      "addressId": "addr-u04-1",
+      "voucherId": "voucher04",
+      "shippingAddress": {
+        "receiverName": "Đoàn Ngọc Vĩnh Hưng",
+        "receiverPhone": "0900000004",
+        "province": "Đà Nẵng",
+        "district": "Quận Hải Châu",
+        "ward": "Phường Hải Châu 1",
+        "detailAddress": "Số 23 đường Mẫu, khu dân cư Demo",
+        "email": "doanngocvinhhung@saponi.test"
+      },
+      "status": "returned",
+      "paymentMethod": "cod",
+      "paymentStatus": "paid",
+      "shippingMethod": "standard",
+      "subtotal": 250000,
+      "shippingFee": 0,
+      "discount": 0,
+      "totalAmount": 250000,
+      "note": null,
+      "shippingCarrier": "GHN",
+      "trackingCode": "SAP100004",
+      "estimatedDeliveryAt": "2026-10-21T18:47:00",
+      "cancelReason": null,
+      "cancelNote": null,
+      "cancelledAt": null,
+      "createdAt": "2026-12-10T17:17:06.047Z",
+      "updatedAt": "2026-12-10T17:17:06.047Z",
+      "returnItems": [
+        {
+          "orderItemId": "oi0010",
+          "productId": "XP033",
+          "variantId": "VAR-XP033-110",
+          "name": "Xà bông thủ công Rau Má",
+          "unitPrice": 125000,
+          "quantity": 2
+        }
+      ],
+      "returnReasonId": "damaged",
+      "returnReason": "Sản phẩm bị hư hỏng khi nhận hàng",
+      "returnDescription": "hư",
+      "refundAmount": 250000,
+      "refundInfo": {
+        "method": "bank_transfer",
+        "bank": "vcb",
+        "bankName": "Vietcombank",
+        "accountNumber": "123455",
+        "accountHolder": "Hung"
+      },
+      "returnedAt": "2026-12-10T17:17:06.047Z",
+      "shippingDiscount": 0,
+      "vouchers": [],
+      "id": "g1fh6KdcaSc"
     }
   ],
   "orderItems": [
@@ -10384,7 +10462,7 @@
     },
     {
       "id": "oi0010",
-      "orderId": "SPN-2026-004",
+      "orderId": "g1fh6KdcaSc",
       "productId": "XP033",
       "variantId": "VAR-XP033-110",
       "unitPrice": 125000,
@@ -11905,6 +11983,6 @@
       "createdAt": "2026-11-17T12:47:00"
     }
   ],
-  "$schema": "./node_modules/json-server/schema.json",
-  "userVouchers": []
+  "userVouchers": [],
+  "$schema": "./node_modules/json-server/schema.json"
 }
