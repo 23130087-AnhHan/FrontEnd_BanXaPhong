@@ -5347,6 +5347,1626 @@
       "oldPrice": null,
       "stock": 107,
       "isDefault": true
+    },
+    {
+      "id": "VAR-XP001-200",
+      "productId": "XP001",
+      "sku": "XP001-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 38,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP001-250",
+      "productId": "XP001",
+      "sku": "XP001-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 28,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP002-200",
+      "productId": "XP002",
+      "sku": "XP002-200G",
+      "weightGrams": 200,
+      "price": 218000,
+      "oldPrice": null,
+      "stock": 73,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP002-250",
+      "productId": "XP002",
+      "sku": "XP002-250G",
+      "weightGrams": 250,
+      "price": 258000,
+      "oldPrice": null,
+      "stock": 54,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP003-200",
+      "productId": "XP003",
+      "sku": "XP003-200G",
+      "weightGrams": 200,
+      "price": 147000,
+      "oldPrice": 162000,
+      "stock": 12,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP003-250",
+      "productId": "XP003",
+      "sku": "XP003-250G",
+      "weightGrams": 250,
+      "price": 174000,
+      "oldPrice": 191000,
+      "stock": 9,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP004-200",
+      "productId": "XP004",
+      "sku": "XP004-200G",
+      "weightGrams": 200,
+      "price": 56000,
+      "oldPrice": 84000,
+      "stock": 9,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP004-250",
+      "productId": "XP004",
+      "sku": "XP004-250G",
+      "weightGrams": 250,
+      "price": 66000,
+      "oldPrice": 99000,
+      "stock": 7,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP005-100",
+      "productId": "XP005",
+      "sku": "XP005-100G",
+      "weightGrams": 100,
+      "price": 167000,
+      "oldPrice": null,
+      "stock": 51,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP005-150",
+      "productId": "XP005",
+      "sku": "XP005-150G",
+      "weightGrams": 150,
+      "price": 238000,
+      "oldPrice": null,
+      "stock": 38,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP006-200",
+      "productId": "XP006",
+      "sku": "XP006-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 6,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP006-250",
+      "productId": "XP006",
+      "sku": "XP006-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 5,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP007-200",
+      "productId": "XP007",
+      "sku": "XP007-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 30,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP007-250",
+      "productId": "XP007",
+      "sku": "XP007-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 22,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP008-200",
+      "productId": "XP008",
+      "sku": "XP008-200G",
+      "weightGrams": 200,
+      "price": 181000,
+      "oldPrice": null,
+      "stock": 13,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP008-250",
+      "productId": "XP008",
+      "sku": "XP008-250G",
+      "weightGrams": 250,
+      "price": 214000,
+      "oldPrice": null,
+      "stock": 10,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP009-100",
+      "productId": "XP009",
+      "sku": "XP009-100G",
+      "weightGrams": 100,
+      "price": 80000,
+      "oldPrice": null,
+      "stock": 37,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP009-150",
+      "productId": "XP009",
+      "sku": "XP009-150G",
+      "weightGrams": 150,
+      "price": 113000,
+      "oldPrice": null,
+      "stock": 28,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP011-200",
+      "productId": "XP011",
+      "sku": "XP011-200G",
+      "weightGrams": 200,
+      "price": 56000,
+      "oldPrice": 84000,
+      "stock": 12,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP011-250",
+      "productId": "XP011",
+      "sku": "XP011-250G",
+      "weightGrams": 250,
+      "price": 66000,
+      "oldPrice": 99000,
+      "stock": 9,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP012-200",
+      "productId": "XP012",
+      "sku": "XP012-200G",
+      "weightGrams": 200,
+      "price": 112000,
+      "oldPrice": null,
+      "stock": 59,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP012-250",
+      "productId": "XP012",
+      "sku": "XP012-250G",
+      "weightGrams": 250,
+      "price": 132000,
+      "oldPrice": null,
+      "stock": 44,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP013-200",
+      "productId": "XP013",
+      "sku": "XP013-200G",
+      "weightGrams": 200,
+      "price": 181000,
+      "oldPrice": null,
+      "stock": 32,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP013-250",
+      "productId": "XP013",
+      "sku": "XP013-250G",
+      "weightGrams": 250,
+      "price": 214000,
+      "oldPrice": null,
+      "stock": 24,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP014-200",
+      "productId": "XP014",
+      "sku": "XP014-200G",
+      "weightGrams": 200,
+      "price": 147000,
+      "oldPrice": 162000,
+      "stock": 79,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP014-250",
+      "productId": "XP014",
+      "sku": "XP014-250G",
+      "weightGrams": 250,
+      "price": 174000,
+      "oldPrice": 191000,
+      "stock": 59,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP016-200",
+      "productId": "XP016",
+      "sku": "XP016-200G",
+      "weightGrams": 200,
+      "price": 465000,
+      "oldPrice": 512000,
+      "stock": 79,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP016-250",
+      "productId": "XP016",
+      "sku": "XP016-250G",
+      "weightGrams": 250,
+      "price": 550000,
+      "oldPrice": 605000,
+      "stock": 59,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP017-200",
+      "productId": "XP017",
+      "sku": "XP017-200G",
+      "weightGrams": 200,
+      "price": 372000,
+      "oldPrice": 409000,
+      "stock": 71,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP017-250",
+      "productId": "XP017",
+      "sku": "XP017-250G",
+      "weightGrams": 250,
+      "price": 440000,
+      "oldPrice": 484000,
+      "stock": 53,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP018-200",
+      "productId": "XP018",
+      "sku": "XP018-200G",
+      "weightGrams": 200,
+      "price": 56000,
+      "oldPrice": 84000,
+      "stock": 7,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP018-250",
+      "productId": "XP018",
+      "sku": "XP018-250G",
+      "weightGrams": 250,
+      "price": 66000,
+      "oldPrice": 99000,
+      "stock": 5,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP019-200",
+      "productId": "XP019",
+      "sku": "XP019-200G",
+      "weightGrams": 200,
+      "price": 186000,
+      "oldPrice": null,
+      "stock": 24,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP019-250",
+      "productId": "XP019",
+      "sku": "XP019-250G",
+      "weightGrams": 250,
+      "price": 220000,
+      "oldPrice": null,
+      "stock": 18,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP020-200",
+      "productId": "XP020",
+      "sku": "XP020-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 50,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP020-250",
+      "productId": "XP020",
+      "sku": "XP020-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 37,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP021-200",
+      "productId": "XP021",
+      "sku": "XP021-200G",
+      "weightGrams": 200,
+      "price": 181000,
+      "oldPrice": null,
+      "stock": 70,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP021-250",
+      "productId": "XP021",
+      "sku": "XP021-250G",
+      "weightGrams": 250,
+      "price": 214000,
+      "oldPrice": null,
+      "stock": 52,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP022-100",
+      "productId": "XP022",
+      "sku": "XP022-100G",
+      "weightGrams": 100,
+      "price": 140000,
+      "oldPrice": null,
+      "stock": 68,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP022-150",
+      "productId": "XP022",
+      "sku": "XP022-150G",
+      "weightGrams": 150,
+      "price": 198000,
+      "oldPrice": null,
+      "stock": 51,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP023-200",
+      "productId": "XP023",
+      "sku": "XP023-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 79,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP023-250",
+      "productId": "XP023",
+      "sku": "XP023-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 59,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP024-200",
+      "productId": "XP024",
+      "sku": "XP024-200G",
+      "weightGrams": 200,
+      "price": 84000,
+      "oldPrice": null,
+      "stock": 54,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP024-250",
+      "productId": "XP024",
+      "sku": "XP024-250G",
+      "weightGrams": 250,
+      "price": 99000,
+      "oldPrice": null,
+      "stock": 40,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP026-200",
+      "productId": "XP026",
+      "sku": "XP026-200G",
+      "weightGrams": 200,
+      "price": 158000,
+      "oldPrice": null,
+      "stock": 53,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP026-250",
+      "productId": "XP026",
+      "sku": "XP026-250G",
+      "weightGrams": 250,
+      "price": 187000,
+      "oldPrice": null,
+      "stock": 40,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP027-200",
+      "productId": "XP027",
+      "sku": "XP027-200G",
+      "weightGrams": 200,
+      "price": 84000,
+      "oldPrice": null,
+      "stock": 52,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP027-250",
+      "productId": "XP027",
+      "sku": "XP027-250G",
+      "weightGrams": 250,
+      "price": 99000,
+      "oldPrice": null,
+      "stock": 39,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP028-200",
+      "productId": "XP028",
+      "sku": "XP028-200G",
+      "weightGrams": 200,
+      "price": 56000,
+      "oldPrice": 84000,
+      "stock": 12,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP028-250",
+      "productId": "XP028",
+      "sku": "XP028-250G",
+      "weightGrams": 250,
+      "price": 66000,
+      "oldPrice": 99000,
+      "stock": 9,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP029-200",
+      "productId": "XP029",
+      "sku": "XP029-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 29,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP029-250",
+      "productId": "XP029",
+      "sku": "XP029-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 22,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP030-100",
+      "productId": "XP030",
+      "sku": "XP030-100G",
+      "weightGrams": 100,
+      "price": 80000,
+      "oldPrice": null,
+      "stock": 83,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP030-150",
+      "productId": "XP030",
+      "sku": "XP030-150G",
+      "weightGrams": 150,
+      "price": 113000,
+      "oldPrice": null,
+      "stock": 62,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP031-100",
+      "productId": "XP031",
+      "sku": "XP031-100G",
+      "weightGrams": 100,
+      "price": 80000,
+      "oldPrice": null,
+      "stock": 78,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP031-150",
+      "productId": "XP031",
+      "sku": "XP031-150G",
+      "weightGrams": 150,
+      "price": 113000,
+      "oldPrice": null,
+      "stock": 58,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP032-200",
+      "productId": "XP032",
+      "sku": "XP032-200G",
+      "weightGrams": 200,
+      "price": 279000,
+      "oldPrice": null,
+      "stock": 41,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP032-250",
+      "productId": "XP032",
+      "sku": "XP032-250G",
+      "weightGrams": 250,
+      "price": 330000,
+      "oldPrice": null,
+      "stock": 31,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP033-200",
+      "productId": "XP033",
+      "sku": "XP033-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 93,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP033-250",
+      "productId": "XP033",
+      "sku": "XP033-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 70,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP034-200",
+      "productId": "XP034",
+      "sku": "XP034-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 63,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP034-250",
+      "productId": "XP034",
+      "sku": "XP034-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 47,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP035-200",
+      "productId": "XP035",
+      "sku": "XP035-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 23,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP035-250",
+      "productId": "XP035",
+      "sku": "XP035-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 17,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP036-200",
+      "productId": "XP036",
+      "sku": "XP036-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 21,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP036-250",
+      "productId": "XP036",
+      "sku": "XP036-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 15,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP037-200",
+      "productId": "XP037",
+      "sku": "XP037-200G",
+      "weightGrams": 200,
+      "price": 56000,
+      "oldPrice": 84000,
+      "stock": 79,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP037-250",
+      "productId": "XP037",
+      "sku": "XP037-250G",
+      "weightGrams": 250,
+      "price": 66000,
+      "oldPrice": 99000,
+      "stock": 59,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP038-200",
+      "productId": "XP038",
+      "sku": "XP038-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 9,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP038-250",
+      "productId": "XP038",
+      "sku": "XP038-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 6,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP039-200",
+      "productId": "XP039",
+      "sku": "XP039-200G",
+      "weightGrams": 200,
+      "price": 223000,
+      "oldPrice": 246000,
+      "stock": 41,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP039-250",
+      "productId": "XP039",
+      "sku": "XP039-250G",
+      "weightGrams": 250,
+      "price": 264000,
+      "oldPrice": 290000,
+      "stock": 31,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP040-200",
+      "productId": "XP040",
+      "sku": "XP040-200G",
+      "weightGrams": 200,
+      "price": 107000,
+      "oldPrice": 215000,
+      "stock": 6,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP040-250",
+      "productId": "XP040",
+      "sku": "XP040-250G",
+      "weightGrams": 250,
+      "price": 127000,
+      "oldPrice": 255000,
+      "stock": 5,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP041-200",
+      "productId": "XP041",
+      "sku": "XP041-200G",
+      "weightGrams": 200,
+      "price": 107000,
+      "oldPrice": 215000,
+      "stock": 79,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP041-250",
+      "productId": "XP041",
+      "sku": "XP041-250G",
+      "weightGrams": 250,
+      "price": 127000,
+      "oldPrice": 255000,
+      "stock": 59,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP042-200",
+      "productId": "XP042",
+      "sku": "XP042-200G",
+      "weightGrams": 200,
+      "price": 107000,
+      "oldPrice": 215000,
+      "stock": 12,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP042-250",
+      "productId": "XP042",
+      "sku": "XP042-250G",
+      "weightGrams": 250,
+      "price": 127000,
+      "oldPrice": 255000,
+      "stock": 9,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP043-200",
+      "productId": "XP043",
+      "sku": "XP043-200G",
+      "weightGrams": 200,
+      "price": 107000,
+      "oldPrice": 215000,
+      "stock": 11,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP043-250",
+      "productId": "XP043",
+      "sku": "XP043-250G",
+      "weightGrams": 250,
+      "price": 127000,
+      "oldPrice": 255000,
+      "stock": 8,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP044-200",
+      "productId": "XP044",
+      "sku": "XP044-200G",
+      "weightGrams": 200,
+      "price": 56000,
+      "oldPrice": 84000,
+      "stock": 64,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP044-250",
+      "productId": "XP044",
+      "sku": "XP044-250G",
+      "weightGrams": 250,
+      "price": 66000,
+      "oldPrice": 99000,
+      "stock": 48,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP046-100",
+      "productId": "XP046",
+      "sku": "XP046-100G",
+      "weightGrams": 100,
+      "price": 118000,
+      "oldPrice": null,
+      "stock": 36,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP046-150",
+      "productId": "XP046",
+      "sku": "XP046-150G",
+      "weightGrams": 150,
+      "price": 167000,
+      "oldPrice": null,
+      "stock": 27,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP047-200",
+      "productId": "XP047",
+      "sku": "XP047-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 44,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP047-250",
+      "productId": "XP047",
+      "sku": "XP047-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 33,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP048-200",
+      "productId": "XP048",
+      "sku": "XP048-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 95,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP048-250",
+      "productId": "XP048",
+      "sku": "XP048-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 71,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP049-200",
+      "productId": "XP049",
+      "sku": "XP049-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 43,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP049-250",
+      "productId": "XP049",
+      "sku": "XP049-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 32,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP050-200",
+      "productId": "XP050",
+      "sku": "XP050-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 42,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP050-250",
+      "productId": "XP050",
+      "sku": "XP050-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 31,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP051-200",
+      "productId": "XP051",
+      "sku": "XP051-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 88,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP051-250",
+      "productId": "XP051",
+      "sku": "XP051-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 66,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP052-200",
+      "productId": "XP052",
+      "sku": "XP052-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 10,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP052-250",
+      "productId": "XP052",
+      "sku": "XP052-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 8,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP053-200",
+      "productId": "XP053",
+      "sku": "XP053-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 29,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP053-250",
+      "productId": "XP053",
+      "sku": "XP053-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 22,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP054-200",
+      "productId": "XP054",
+      "sku": "XP054-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 42,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP054-250",
+      "productId": "XP054",
+      "sku": "XP054-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 31,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP055-200",
+      "productId": "XP055",
+      "sku": "XP055-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 8,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP055-250",
+      "productId": "XP055",
+      "sku": "XP055-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 6,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP056-200",
+      "productId": "XP056",
+      "sku": "XP056-200G",
+      "weightGrams": 200,
+      "price": 181000,
+      "oldPrice": null,
+      "stock": 94,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP056-250",
+      "productId": "XP056",
+      "sku": "XP056-250G",
+      "weightGrams": 250,
+      "price": 214000,
+      "oldPrice": null,
+      "stock": 71,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP057-200",
+      "productId": "XP057",
+      "sku": "XP057-200G",
+      "weightGrams": 200,
+      "price": 181000,
+      "oldPrice": null,
+      "stock": 49,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP057-250",
+      "productId": "XP057",
+      "sku": "XP057-250G",
+      "weightGrams": 250,
+      "price": 214000,
+      "oldPrice": null,
+      "stock": 37,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP058-100",
+      "productId": "XP058",
+      "sku": "XP058-100G",
+      "weightGrams": 100,
+      "price": 80000,
+      "oldPrice": null,
+      "stock": 66,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP058-150",
+      "productId": "XP058",
+      "sku": "XP058-150G",
+      "weightGrams": 150,
+      "price": 113000,
+      "oldPrice": null,
+      "stock": 49,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP059-200",
+      "productId": "XP059",
+      "sku": "XP059-200G",
+      "weightGrams": 200,
+      "price": 279000,
+      "oldPrice": 307000,
+      "stock": 88,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP059-250",
+      "productId": "XP059",
+      "sku": "XP059-250G",
+      "weightGrams": 250,
+      "price": 330000,
+      "oldPrice": 363000,
+      "stock": 66,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP061-200",
+      "productId": "XP061",
+      "sku": "XP061-200G",
+      "weightGrams": 200,
+      "price": 465000,
+      "oldPrice": 512000,
+      "stock": 73,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP061-250",
+      "productId": "XP061",
+      "sku": "XP061-250G",
+      "weightGrams": 250,
+      "price": 550000,
+      "oldPrice": 605000,
+      "stock": 54,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP062-200",
+      "productId": "XP062",
+      "sku": "XP062-200G",
+      "weightGrams": 200,
+      "price": 147000,
+      "oldPrice": 162000,
+      "stock": 84,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP062-250",
+      "productId": "XP062",
+      "sku": "XP062-250G",
+      "weightGrams": 250,
+      "price": 174000,
+      "oldPrice": 191000,
+      "stock": 63,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP063-200",
+      "productId": "XP063",
+      "sku": "XP063-200G",
+      "weightGrams": 200,
+      "price": 162000,
+      "oldPrice": 184000,
+      "stock": 55,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP063-250",
+      "productId": "XP063",
+      "sku": "XP063-250G",
+      "weightGrams": 250,
+      "price": 191000,
+      "oldPrice": 218000,
+      "stock": 41,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP064-200",
+      "productId": "XP064",
+      "sku": "XP064-200G",
+      "weightGrams": 200,
+      "price": 223000,
+      "oldPrice": 246000,
+      "stock": 82,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP064-250",
+      "productId": "XP064",
+      "sku": "XP064-250G",
+      "weightGrams": 250,
+      "price": 264000,
+      "oldPrice": 290000,
+      "stock": 62,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP066-100",
+      "productId": "XP066",
+      "sku": "XP066-100G",
+      "weightGrams": 100,
+      "price": 81000,
+      "oldPrice": null,
+      "stock": 70,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP066-150",
+      "productId": "XP066",
+      "sku": "XP066-150G",
+      "weightGrams": 150,
+      "price": 114000,
+      "oldPrice": null,
+      "stock": 52,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP067-200",
+      "productId": "XP067",
+      "sku": "XP067-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 53,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP067-250",
+      "productId": "XP067",
+      "sku": "XP067-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 40,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP068-200",
+      "productId": "XP068",
+      "sku": "XP068-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 73,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP068-250",
+      "productId": "XP068",
+      "sku": "XP068-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 55,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP069-200",
+      "productId": "XP069",
+      "sku": "XP069-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 89,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP069-250",
+      "productId": "XP069",
+      "sku": "XP069-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 67,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP070-200",
+      "productId": "XP070",
+      "sku": "XP070-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 56,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP070-250",
+      "productId": "XP070",
+      "sku": "XP070-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 42,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP071-200",
+      "productId": "XP071",
+      "sku": "XP071-200G",
+      "weightGrams": 200,
+      "price": 181000,
+      "oldPrice": null,
+      "stock": 63,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP071-250",
+      "productId": "XP071",
+      "sku": "XP071-250G",
+      "weightGrams": 250,
+      "price": 214000,
+      "oldPrice": null,
+      "stock": 47,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP072-200",
+      "productId": "XP072",
+      "sku": "XP072-200G",
+      "weightGrams": 200,
+      "price": 181000,
+      "oldPrice": null,
+      "stock": 35,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP072-250",
+      "productId": "XP072",
+      "sku": "XP072-250G",
+      "weightGrams": 250,
+      "price": 214000,
+      "oldPrice": null,
+      "stock": 26,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP073-200",
+      "productId": "XP073",
+      "sku": "XP073-200G",
+      "weightGrams": 200,
+      "price": 181000,
+      "oldPrice": null,
+      "stock": 17,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP073-250",
+      "productId": "XP073",
+      "sku": "XP073-250G",
+      "weightGrams": 250,
+      "price": 214000,
+      "oldPrice": null,
+      "stock": 13,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP074-200",
+      "productId": "XP074",
+      "sku": "XP074-200G",
+      "weightGrams": 200,
+      "price": 181000,
+      "oldPrice": null,
+      "stock": 71,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP074-250",
+      "productId": "XP074",
+      "sku": "XP074-250G",
+      "weightGrams": 250,
+      "price": 214000,
+      "oldPrice": null,
+      "stock": 53,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP076-200",
+      "productId": "XP076",
+      "sku": "XP076-200G",
+      "weightGrams": 200,
+      "price": 181000,
+      "oldPrice": null,
+      "stock": 6,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP076-250",
+      "productId": "XP076",
+      "sku": "XP076-250G",
+      "weightGrams": 250,
+      "price": 214000,
+      "oldPrice": null,
+      "stock": 5,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP077-100",
+      "productId": "XP077",
+      "sku": "XP077-100G",
+      "weightGrams": 100,
+      "price": 80000,
+      "oldPrice": null,
+      "stock": 90,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP077-150",
+      "productId": "XP077",
+      "sku": "XP077-150G",
+      "weightGrams": 150,
+      "price": 113000,
+      "oldPrice": null,
+      "stock": 67,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP078-100",
+      "productId": "XP078",
+      "sku": "XP078-100G",
+      "weightGrams": 100,
+      "price": 80000,
+      "oldPrice": null,
+      "stock": 75,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP078-150",
+      "productId": "XP078",
+      "sku": "XP078-150G",
+      "weightGrams": 150,
+      "price": 113000,
+      "oldPrice": null,
+      "stock": 56,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP079-200",
+      "productId": "XP079",
+      "sku": "XP079-200G",
+      "weightGrams": 200,
+      "price": 84000,
+      "oldPrice": null,
+      "stock": 42,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP079-250",
+      "productId": "XP079",
+      "sku": "XP079-250G",
+      "weightGrams": 250,
+      "price": 99000,
+      "oldPrice": null,
+      "stock": 31,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP081-200",
+      "productId": "XP081",
+      "sku": "XP081-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 27,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP081-250",
+      "productId": "XP081",
+      "sku": "XP081-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 20,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP082-200",
+      "productId": "XP082",
+      "sku": "XP082-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 36,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP082-250",
+      "productId": "XP082",
+      "sku": "XP082-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 27,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP083-200",
+      "productId": "XP083",
+      "sku": "XP083-200G",
+      "weightGrams": 200,
+      "price": 107000,
+      "oldPrice": 215000,
+      "stock": 18,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP083-250",
+      "productId": "XP083",
+      "sku": "XP083-250G",
+      "weightGrams": 250,
+      "price": 127000,
+      "oldPrice": 255000,
+      "stock": 13,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP084-200",
+      "productId": "XP084",
+      "sku": "XP084-200G",
+      "weightGrams": 200,
+      "price": 211000,
+      "oldPrice": null,
+      "stock": 12,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP084-250",
+      "productId": "XP084",
+      "sku": "XP084-250G",
+      "weightGrams": 250,
+      "price": 250000,
+      "oldPrice": null,
+      "stock": 9,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP085-40",
+      "productId": "XP085",
+      "sku": "XP085-40G",
+      "weightGrams": 40,
+      "price": 37000,
+      "oldPrice": null,
+      "stock": 79,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP085-60",
+      "productId": "XP085",
+      "sku": "XP085-60G",
+      "weightGrams": 60,
+      "price": 53000,
+      "oldPrice": null,
+      "stock": 59,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP089-200",
+      "productId": "XP089",
+      "sku": "XP089-200G",
+      "weightGrams": 200,
+      "price": 279000,
+      "oldPrice": null,
+      "stock": 20,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP089-250",
+      "productId": "XP089",
+      "sku": "XP089-250G",
+      "weightGrams": 250,
+      "price": 330000,
+      "oldPrice": null,
+      "stock": 15,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP090-200",
+      "productId": "XP090",
+      "sku": "XP090-200G",
+      "weightGrams": 200,
+      "price": 41000,
+      "oldPrice": null,
+      "stock": 19,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP090-250",
+      "productId": "XP090",
+      "sku": "XP090-250G",
+      "weightGrams": 250,
+      "price": 48000,
+      "oldPrice": null,
+      "stock": 14,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP092-100",
+      "productId": "XP092",
+      "sku": "XP092-100G",
+      "weightGrams": 100,
+      "price": 103000,
+      "oldPrice": null,
+      "stock": 13,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP092-150",
+      "productId": "XP092",
+      "sku": "XP092-150G",
+      "weightGrams": 150,
+      "price": 147000,
+      "oldPrice": null,
+      "stock": 10,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP093-100",
+      "productId": "XP093",
+      "sku": "XP093-100G",
+      "weightGrams": 100,
+      "price": 233000,
+      "oldPrice": null,
+      "stock": 64,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP093-150",
+      "productId": "XP093",
+      "sku": "XP093-150G",
+      "weightGrams": 150,
+      "price": 330000,
+      "oldPrice": null,
+      "stock": 48,
+      "isDefault": false
     }
   ],
   "cartItems": [
