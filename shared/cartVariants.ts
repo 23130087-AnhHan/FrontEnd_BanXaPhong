@@ -1,7 +1,7 @@
 import type { CheckoutVariant } from './checkout.ts'
 
 export function variantUnit(variant: CheckoutVariant) {
-  return variant.weightGrams > 0 ? variant.weightGrams + 'g' : 'Mặc định'
+  return variant.unit || (variant.weightGrams > 0 ? variant.weightGrams + 'g' : 'Mặc định')
 }
 
 export function findCartVariant(item: { variantId?: string; unit?: string }, variants: CheckoutVariant[]) {

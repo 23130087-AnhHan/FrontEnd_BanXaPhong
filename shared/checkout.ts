@@ -121,6 +121,7 @@ export interface CheckoutVariant {
   id: string
   productId: string
   weightGrams: number
+  unit?: string
   price: number
   stock: number
   isDefault: boolean

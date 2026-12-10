@@ -5276,7 +5276,8 @@
       "price": 95000,
       "oldPrice": null,
       "stock": 81,
-      "isDefault": true
+      "isDefault": true,
+      "unit": "300ml"
     },
     {
       "id": "VAR-XP087-STD",
@@ -5286,7 +5287,8 @@
       "price": 95000,
       "oldPrice": null,
       "stock": 124,
-      "isDefault": true
+      "isDefault": true,
+      "unit": "Chai tiêu chuẩn"
     },
     {
       "id": "VAR-XP088-STD",
@@ -5296,7 +5298,8 @@
       "price": 55000,
       "oldPrice": null,
       "stock": 125,
-      "isDefault": true
+      "isDefault": true,
+      "unit": "Hộp 50 miếng"
     },
     {
       "id": "VAR-XP089-100",
@@ -5326,7 +5329,8 @@
       "price": 180000,
       "oldPrice": null,
       "stock": 137,
-      "isDefault": true
+      "isDefault": true,
+      "unit": "Hộp 18cm"
     },
     {
       "id": "VAR-XP092-80",
@@ -6966,6 +6970,94 @@
       "price": 330000,
       "oldPrice": null,
       "stock": 48,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP086-500ML",
+      "productId": "XP086",
+      "sku": "XP086-500ML",
+      "weightGrams": 0,
+      "unit": "500ml",
+      "price": 147000,
+      "oldPrice": null,
+      "stock": 48,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP086-1000ML",
+      "productId": "XP086",
+      "sku": "XP086-1000ML",
+      "weightGrams": 0,
+      "unit": "1000ml",
+      "price": 276000,
+      "oldPrice": null,
+      "stock": 36,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP087-500ML",
+      "productId": "XP087",
+      "sku": "XP087-500ML",
+      "weightGrams": 0,
+      "unit": "500ml",
+      "price": 152000,
+      "oldPrice": null,
+      "stock": 74,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP087-1000ML",
+      "productId": "XP087",
+      "sku": "XP087-1000ML",
+      "weightGrams": 0,
+      "unit": "1000ml",
+      "price": 276000,
+      "oldPrice": null,
+      "stock": 55,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP088-100PCS",
+      "productId": "XP088",
+      "sku": "XP088-100PCS",
+      "weightGrams": 0,
+      "unit": "Hộp 100 miếng",
+      "price": 102000,
+      "oldPrice": null,
+      "stock": 75,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP088-150PCS",
+      "productId": "XP088",
+      "sku": "XP088-150PCS",
+      "weightGrams": 0,
+      "unit": "Hộp 150 miếng",
+      "price": 146000,
+      "oldPrice": null,
+      "stock": 56,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP091-BOX22",
+      "productId": "XP091",
+      "sku": "XP091-BOX22",
+      "weightGrams": 0,
+      "unit": "Hộp 22cm",
+      "price": 243000,
+      "oldPrice": null,
+      "stock": 82,
+      "isDefault": false
+    },
+    {
+      "id": "VAR-XP091-BOX26",
+      "productId": "XP091",
+      "sku": "XP091-BOX26",
+      "weightGrams": 0,
+      "unit": "Hộp 26cm",
+      "price": 315000,
+      "oldPrice": null,
+      "stock": 61,
       "isDefault": false
     }
   ],

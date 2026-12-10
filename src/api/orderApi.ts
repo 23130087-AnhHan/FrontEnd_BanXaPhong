@@ -3,6 +3,7 @@ import type { OrderItem, OrderRecord, RefundInfo, ReturnOrderItem } from '../../
 export type { OrderItem, OrderRecord, RefundInfo, ReturnOrderItem } from '../../shared/checkout.ts'
 import { fetchProductsWithImages } from './productApi'
 import type { ProductVariantData, ReviewData } from './productApi'
+import { variantUnit } from '../../shared/cartVariants.ts'
 
 export interface AccountOrderProduct {
   id: string
@@ -118,7 +119,7 @@ async function addOrderProducts(orders: OrderRecord[]): Promise<AccountOrder[]> 
         if (review.orderItemId) return review.orderItemId === item.id
         return true
       })
-      return { id: item.id, productId: item.productId, variantId: item.variantId, weightGrams: variant?.weightGrams, name: product?.name ?? 'Sản phẩm không còn trong danh mục', image: product?.image ?? '', weight: variant && variant.weightGrams > 0 ? variant.weightGrams + 'g' : '', quantity: item.quantity, unitPrice: item.unitPrice, price: formatMoney(item.unitPrice), total: formatMoney(item.unitPrice * item.quantity), review }
+      return { id: item.id, productId: item.productId, variantId: item.variantId, weightGrams: variant?.weightGrams, name: product?.name ?? 'Sản phẩm không còn trong danh mục', image: product?.image ?? '', weight: variant ? variantUnit(variant) : '', quantity: item.quantity, unitPrice: item.unitPrice, price: formatMoney(item.unitPrice), total: formatMoney(item.unitPrice * item.quantity), review }
     })
     return {
       ...order,

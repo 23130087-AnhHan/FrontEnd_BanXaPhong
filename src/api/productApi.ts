@@ -42,6 +42,7 @@ export interface ProductVariantData {
   productId: string
   sku: string
   weightGrams: number
+  unit?: string
   price: number
   oldPrice: number | null
   stock: number
