@@ -9714,7 +9714,7 @@
         "detailAddress": "Số 103 đường Minh Họa, tòa nhà Test",
         "email": "doanngocvinhhung@saponi.test"
       },
-      "status": "delivered",
+      "status": "returned",
       "paymentMethod": "vnpay",
       "paymentStatus": "paid",
       "shippingMethod": "standard",
@@ -9730,7 +9730,29 @@
       "cancelNote": null,
       "cancelledAt": null,
       "createdAt": "2026-10-16T16:47:00",
-      "updatedAt": "2026-10-19T16:47:00"
+      "updatedAt": "2026-12-10T16:46:19.899Z",
+      "returnItems": [
+        {
+          "orderItemId": "oi0024",
+          "productId": "XP040",
+          "variantId": "VAR-XP040-120",
+          "name": "Xà bông handmade Khổ qua Tràm trà",
+          "unitPrice": 69000,
+          "quantity": 1
+        }
+      ],
+      "returnReasonId": "other",
+      "returnReason": "Lý do khác",
+      "returnDescription": "bị hư",
+      "refundAmount": 69000,
+      "refundInfo": {
+        "method": "bank_transfer",
+        "bank": "vcb",
+        "bankName": "Vietcombank",
+        "accountNumber": "123455",
+        "accountHolder": "Hung"
+      },
+      "returnedAt": "2026-12-10T16:46:19.899Z"
     },
     {
       "id": "SPN-2026-013",
@@ -11905,6 +11927,6 @@
       "createdAt": "2026-11-17T12:47:00"
     }
   ],
-  "$schema": "./node_modules/json-server/schema.json",
-  "userVouchers": []
+  "userVouchers": [],
+  "$schema": "./node_modules/json-server/schema.json"
 }

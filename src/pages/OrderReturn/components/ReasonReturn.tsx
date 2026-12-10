@@ -1,5 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
+import { returnReasons } from '../../../api/orderApi'
 import './ReasonReturn.scss'
 
 export default function ReasonReturn() {
@@ -12,12 +13,10 @@ export default function ReasonReturn() {
             <div className="field">
                 <label htmlFor="reason-select">Lý do yêu cầu *</label>
                 <div className="select-wrap">
-                    <select id="reason-select" name="reason" defaultValue="damaged" required>
-                        <option value="damaged">Sản phẩm bị hư hỏng khi nhận hàng</option>
-                        <option value="wrong">Giao sai sản phẩm</option>
-                        <option value="expired">Sản phẩm hết hạn / có dấu hiệu bất thường</option>
-                        <option value="missing">Thiếu sản phẩm trong kiện hàng</option>
-                        <option value="other">Lý do khác</option>
+                    <select id="reason-select" name="reason" defaultValue={returnReasons[0].id} required>
+                        {returnReasons.map((reason) => (
+                            <option key={reason.id} value={reason.id}>{reason.label}</option>
+                        ))}
                     </select>
                     <FontAwesomeIcon icon={faChevronDown} className="arrow" />
                 </div>

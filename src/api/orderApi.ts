@@ -1,6 +1,6 @@
 import { accountFilter, accountRequest, currentUserId } from './accountApi'
-import type { OrderItem, OrderRecord } from '../../shared/checkout.ts'
-export type { OrderItem, OrderRecord } from '../../shared/checkout.ts'
+import type { OrderItem, OrderRecord, RefundInfo, ReturnOrderItem } from '../../shared/checkout.ts'
+export type { OrderItem, OrderRecord, RefundInfo, ReturnOrderItem } from '../../shared/checkout.ts'
 import { fetchProductsWithImages } from './productApi'
 import type { ProductVariantData, ReviewData } from './productApi'
 
@@ -13,6 +13,7 @@ export interface AccountOrderProduct {
   image: string
   weight: string
   quantity: number
+  unitPrice: number
   price: string
   total: string
   review?: ReviewData
@@ -40,6 +41,27 @@ export const cancelReasons = [
   { id: 'no-longer-needed', label: 'Tôi không còn nhu cầu mua' },
   { id: 'other', label: 'Lý do khác' },
 ]
+
+export const returnReasons = [
+  { id: 'damaged', label: 'Sản phẩm bị hư hỏng khi nhận hàng' },
+  { id: 'wrong', label: 'Giao sai sản phẩm' },
+  { id: 'expired', label: 'Sản phẩm có dấu hiệu bất thường' },
+  { id: 'other', label: 'Lý do khác' },
+]
+
+export const refundBanks = [
+  { id: 'vcb', label: 'Vietcombank' },
+  { id: 'tcb', label: 'Techcombank' }
+]
+
+export interface ReturnOrderInput {
+  items: { orderItemId: string; quantity: number; name?: string }[]
+  reasonId: string
+  description: string
+  bank: string
+  accountNumber: string
+  accountHolder: string
+}
 
 export interface CancelOrderInput {
   reasonId: string
@@ -96,14 +118,19 @@ async function addOrderProducts(orders: OrderRecord[]): Promise<AccountOrder[]> 
         if (review.orderItemId) return review.orderItemId === item.id
         return true
       })
-      return { id: item.id, productId: item.productId, variantId: item.variantId, weightGrams: variant?.weightGrams, name: product?.name ?? 'Sản phẩm không còn trong danh mục', image: product?.image ?? '', weight: variant && variant.weightGrams > 0 ? variant.weightGrams + 'g' : '', quantity: item.quantity, price: formatMoney(item.unitPrice), total: formatMoney(item.unitPrice * item.quantity), review }
+      return { id: item.id, productId: item.productId, variantId: item.variantId, weightGrams: variant?.weightGrams, name: product?.name ?? 'Sản phẩm không còn trong danh mục', image: product?.image ?? '', weight: variant && variant.weightGrams > 0 ? variant.weightGrams + 'g' : '', quantity: item.quantity, unitPrice: item.unitPrice, price: formatMoney(item.unitPrice), total: formatMoney(item.unitPrice * item.quantity), review }
     })
     return {
       ...order,
       date: new Date(order.createdAt).toLocaleDateString('vi-VN'),
       quantity: orderItems.reduce((sum, item) => sum + item.quantity, 0),
       total: formatMoney(order.totalAmount),
-      update: order.status === 'cancelled' && order.cancelReason ? 'Đã huỷ: ' + order.cancelReason : orderStatusLabels[order.status],
+      update:
+        order.status === 'cancelled' && order.cancelReason
+          ? 'Đã huỷ: ' + order.cancelReason
+          : order.status === 'returned' && order.returnReason
+            ? 'Đã trả hàng: ' + order.returnReason
+            : orderStatusLabels[order.status],
       isReviewed: orderProducts.length > 0 && orderProducts.every((product) => Boolean(product.review)),
       products: orderProducts,
     }
@@ -128,8 +155,21 @@ export async function getOrder(id: string): Promise<AccountOrder> {
   return result
 }
 
-export async function markOrderReturned(id: string): Promise<OrderRecord> {
+export async function markOrderReturned(id: string, input: ReturnOrderInput): Promise<OrderRecord> {
   const userId = currentUserId()
+  const reason = returnReasons.find((item) => item.id === input.reasonId)
+  const bankInfo = refundBanks.find((item) => item.id === input.bank)
+  const description = input.description.trim()
+  const accountNumber = input.accountNumber.trim()
+  const accountHolder = input.accountHolder.trim()
+
+  if (!input.items.length) throw new Error('Chọn ít nhất một sản phẩm')
+  if (!reason) throw new Error('Chọn lý do trả hàng.')
+  if (!description) throw new Error('Nhập mô tả')
+  if (!bankInfo || !accountNumber || !accountHolder) {
+    throw new Error('Điền đầy đủ thông tin')
+  }
+
   const orderPath = '/orders/' + encodeURIComponent(id)
   const order = await accountRequest<OrderRecord>(orderPath)
   if (order.userId !== userId || order.checkoutStatus === 'creating') {
@@ -141,10 +181,43 @@ export async function markOrderReturned(id: string): Promise<OrderRecord> {
   }
   if (order.status === 'returned') return order
 
+  const orderItems = await accountRequest<OrderItem[]>('/orderItems' + accountFilter('orderId', order.id))
+  const returnItems: ReturnOrderItem[] = input.items.map((selected) => {
+    const orderedItem = orderItems.find((item) => item.id === selected.orderItemId && item.orderId === order.id)
+    return {
+      orderItemId: orderedItem.id,
+      productId: orderedItem.productId,
+      variantId: orderedItem.variantId,
+      name: selected.name ?? '',
+      unitPrice: orderedItem.unitPrice,
+      quantity: selected.quantity,
+    }
+  })
+
+  const refundAmount = returnItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)
+  const refundInfo: RefundInfo = {
+    method: 'bank_transfer',
+    bank: bankInfo.id,
+    bankName: bankInfo.label,
+    accountNumber,
+    accountHolder,
+  }
+  const returnedAt = new Date().toISOString()
+
   const updatedOrder = await accountRequest<OrderRecord>(orderPath, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: 'returned', updatedAt: new Date().toISOString() }),
+    body: JSON.stringify({
+      status: 'returned',
+      returnItems,
+      returnReasonId: reason.id,
+      returnReason: reason.label,
+      returnDescription: description,
+      refundAmount,
+      refundInfo,
+      returnedAt,
+      updatedAt: returnedAt,
+    }),
   })
   if (currentUserId() !== userId) throw new Error('Tài khoản đã thay đổi. Vui lòng tải lại đơn hàng.')
   return updatedOrder
