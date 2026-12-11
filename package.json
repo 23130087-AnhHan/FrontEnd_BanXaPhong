@@ -11,6 +11,8 @@
     "server": "json-server --watch db.json --port 3001",
     "payment": "node --experimental-strip-types --env-file-if-exists=server/.env server/index.ts",
     "payment:tunnel": "cloudflared tunnel --url http://127.0.0.1:3003",
+    "gateway": "node --experimental-strip-types --env-file-if-exists=server/.env server/gateway.ts",
+    "tunnel": "ngrok http 3004 --url https://enigmatic-litmus-surfacing.ngrok-free.dev",
     "build": "vite build",
     "lint": "oxlint",
     "typecheck": "tsc --noEmit && tsc --noEmit -p server/tsconfig.json",

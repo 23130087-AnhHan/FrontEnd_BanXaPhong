@@ -1,4 +1,5 @@
 import { currentUserId } from './accountApi'
+import { apiFetch } from './client'
 import type { CheckoutInput } from '../../shared/checkout.ts'
 
 export interface PaymentResult {
@@ -33,13 +34,13 @@ async function paymentRequest<T>(path: string, data?: Record<string, unknown>, s
   try {
     const timeout = AbortSignal.timeout(15000)
     const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout
-    response = await fetch('/api/payments/vnpay/' + path + (data ? '' : (path.includes('?') ? '&' : '?') + 'userId=' + encodeURIComponent(userId)), data ? {
+    response = await apiFetch('/api/payments/vnpay/' + path + (data ? '' : (path.includes('?') ? '&' : '?') + 'userId=' + encodeURIComponent(userId)), data ? {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, userId }), signal: requestSignal,
     } : { signal: requestSignal })
     result = await response.json()
   } catch (error) {
     if (signal?.aborted) throw error
-    throw new PaymentRequestError('Chưa kết nối được dịch vụ thanh toán. Vui lòng kiểm tra npm run payment.', true)
+    throw new PaymentRequestError('Chưa kết nối được dịch vụ thanh toán. Vui lòng thử lại sau.', true)
   }
   if (!response.ok || !result) throw new PaymentRequestError(result?.message || 'Chưa xử lý được thanh toán. Vui lòng thử lại.', response.status >= 500)
   if (currentUserId() !== userId) throw new Error('Tài khoản đã thay đổi. Vui lòng đăng nhập lại.')

@@ -1,4 +1,5 @@
 import type { Product } from '../components/ProductCard'
+import { API_URL as DATA_API_URL, apiFetch } from './client'
 import { layNguoiDungHienTai } from './authApi'
 import { accountFilter, accountRequest, currentUserId } from './accountApi'
 import { fetchProductsWithImages } from './productApi'
@@ -8,7 +9,7 @@ import { findCartVariant, variantUnit } from '../../shared/cartVariants.ts'
 import type { CartItem, OrderItem, OrderRecord } from '../../shared/checkout.ts'
 export type { CartItem } from '../../shared/checkout.ts'
 
-const API_URL = 'http://localhost:3001/cartItems'
+const API_URL = DATA_API_URL + '/cartItems'
 export type AddCartInput = Product & { quantity?: number }
 
 const getVariants = (productIds: string[]) => accountRequest<ProductVariantData[]>('/productVariants' + accountFilter('productId', productIds))
@@ -28,7 +29,7 @@ function cartTask<T>(userId: string, save: () => Promise<T>): Promise<T> {
 }
 
 async function request(path = '', options?: RequestInit) {
-  const response = await fetch(API_URL + path, options)
+  const response = await apiFetch(API_URL + path, options)
   if (!response.ok) throw new Error('Không thể lưu hoặc tải giỏ hàng. Vui lòng thử lại.')
   return response
 }

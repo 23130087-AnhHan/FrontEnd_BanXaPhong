@@ -1,10 +1,11 @@
 import type { ShouldRevalidateFunctionArgs } from 'react-router-dom'
 import { store } from '../store/store'
 import { loadProducts } from '../components/ProductSlice'
+import { API_URL, apiFetch } from '../api/client'
 
 async function loadFilterItems(name: string) {
   try {
-    const response = await fetch('http://localhost:3001/' + name)
+    const response = await apiFetch(API_URL + '/' + name)
     if (!response.ok) return []
     const items = await response.json()
     if (!Array.isArray(items)) return []
