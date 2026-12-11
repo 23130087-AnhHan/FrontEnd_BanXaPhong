@@ -36,6 +36,7 @@ export default function useVoiceSearch(onResult: (text: string) => void) {
   const recognitionRef = useRef<VoiceRecognition | null>(null)
   const [listening, setListening] = useState(false)
   const [error, setError] = useState('')
+  const clearError = useCallback(() => setError(''), [])
 
   const stop = useCallback(() => {
     const recognition = recognitionRef.current
@@ -93,5 +94,5 @@ export default function useVoiceSearch(onResult: (text: string) => void) {
     }
   }
 
-  return { supported: Boolean(Recognition), listening, error, start, stop, clearError: () => setError('') }
+  return { supported: Boolean(Recognition), listening, error, start, stop, clearError }
 }

@@ -6,6 +6,8 @@ import { loadProducts } from './ProductSlice'
 import { searchProducts } from '../utils/productSearch'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons/faMagnifyingGlass'
 import { faImage } from '@fortawesome/free-regular-svg-icons/faImage'
+import { faMicrophone } from '@fortawesome/free-solid-svg-icons/faMicrophone'
+import useVoiceSearch from '../hooks/useVoiceSearch'
 import Icon from './Icon'
 import './ProductSearch.css'
 
@@ -23,11 +25,20 @@ export default function ProductSearch({ defaultQuery = '', onSearch, onSelect }:
   const [activeIndex, setActiveIndex] = useState(-1)
   const containerRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
   const listId = useId()
+  const voice = useVoiceSearch((text) => {
+    setValue(text)
+    setIsOpen(true)
+    setActiveIndex(-1)
+    inputRef.current?.focus({ preventScroll: true })
+  })
+  const { stop: stopVoice, clearError: clearVoiceError } = voice
+  const voiceNoticeId = `${listId}-voice`
   const matches = searchProducts(items, value)
   const suggestions = matches.slice(0, 6)
-  const showDropdown = isOpen && value.trim() !== ''
-  const showOptions = showDropdown && status === 'succeeded' && suggestions.length > 0
+  const showDropdown = isOpen && (value.trim() !== '' || voice.listening || Boolean(voice.error))
+  const showOptions = showDropdown && value.trim() !== '' && status === 'succeeded' && suggestions.length > 0
   const activeOption = showOptions ? suggestions[activeIndex] : undefined
 
   useEffect(() => {
@@ -37,13 +48,15 @@ export default function ProductSearch({ defaultQuery = '', onSearch, onSelect }:
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
       if (!containerRef.current?.contains(event.target as Node)) {
+        stopVoice()
+        clearVoiceError()
         setIsOpen(false)
         setActiveIndex(-1)
       }
     }
     document.addEventListener('pointerdown', closeOutside)
     return () => document.removeEventListener('pointerdown', closeOutside)
-  }, [])
+  }, [stopVoice, clearVoiceError])
 
   useEffect(() => {
     const list = listRef.current
@@ -55,18 +68,23 @@ export default function ProductSearch({ defaultQuery = '', onSearch, onSelect }:
     }
   }, [activeIndex])
 
-  function submitSearch(event?: FormEvent<HTMLFormElement>) {
-    event?.preventDefault()
+  function closeSearch() {
+    voice.stop()
+    voice.clearError()
     setIsOpen(false)
     setActiveIndex(-1)
+  }
+
+  function submitSearch(event?: FormEvent<HTMLFormElement>) {
+    event?.preventDefault()
+    closeSearch()
     onSearch(value.trim())
   }
 
   function selectProduct(index: number) {
     const product = suggestions[index]
     if (!product) return
-    setIsOpen(false)
-    setActiveIndex(-1)
+    closeSearch()
     onSelect(product.id)
   }
 
@@ -75,11 +93,9 @@ export default function ProductSearch({ defaultQuery = '', onSearch, onSelect }:
     if (event.key === 'Escape') {
       event.stopPropagation()
       event.preventDefault()
-      setIsOpen(false)
-      setActiveIndex(-1)
+      closeSearch()
     } else if (event.key === 'Tab') {
-      setIsOpen(false)
-      setActiveIndex(-1)
+      closeSearch()
     } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && value.trim() && suggestions.length && status === 'succeeded') {
       event.preventDefault()
       setIsOpen(true)
@@ -95,25 +111,39 @@ export default function ProductSearch({ defaultQuery = '', onSearch, onSelect }:
   return (
     <div ref={containerRef} className="header-search" onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) {
-        setIsOpen(false)
-        setActiveIndex(-1)
+        closeSearch()
       }
     }}>
       <form className="product-search-form" role="search" onSubmit={submitSearch} autoComplete="off">
         <button className="header-search-submit" type="submit" aria-label="Tìm kiếm">
           <Icon icon={faMagnifyingGlass} />
         </button>
-        <input type="search" name="q" role="combobox" autoComplete="off" aria-label="Tìm kiếm xà phòng" aria-autocomplete="list"
+        <input ref={inputRef} type="search" name="q" role="combobox" autoComplete="off" aria-label="Tìm kiếm xà phòng" aria-autocomplete="list"
           aria-expanded={showOptions} aria-controls={showOptions ? listId : undefined}
+          aria-describedby={isOpen && (voice.listening || voice.error) ? voiceNoticeId : undefined}
           aria-activedescendant={activeOption ? `${listId}-${activeIndex}` : undefined}
           placeholder="Tìm kiếm xà phòng thủ công, hương liệu thiên nhiên..." value={value}
           onClick={() => setIsOpen(true)}
           onFocus={() => { setIsOpen(true); setActiveIndex(-1) }} onKeyDown={handleKeyDown}
-          onChange={(event) => { setValue(event.target.value); setIsOpen(true); setActiveIndex(-1) }} />
+          onChange={(event) => { voice.stop(); voice.clearError(); setValue(event.target.value); setIsOpen(true); setActiveIndex(-1) }} />
+        <button className={'product-search-mic' + (voice.listening ? ' listening' : '')} type="button"
+          aria-label={voice.listening ? 'Dừng nghe' : 'Tìm kiếm bằng giọng nói'} aria-pressed={voice.listening}
+          title={voice.supported ? 'Nói tên sản phẩm bằng tiếng Việt' : 'Trình duyệt chưa hỗ trợ nhận giọng nói'}
+          onClick={() => {
+            setIsOpen(true)
+            setActiveIndex(-1)
+            if (voice.listening) voice.stop()
+            else voice.start()
+          }}>
+          <Icon icon={faMicrophone} />
+        </button>
       </form>
       {showDropdown && (
         <div className="product-search-dropdown">
-          {status === 'idle' || status === 'loading' ? (
+          {(voice.listening || voice.error) && <p id={voiceNoticeId} className={'product-search-voice-notice' + (voice.error ? ' error' : '')} role={voice.error ? 'alert' : 'status'}>
+            {voice.error || 'Đang nghe… Hãy cho phép micro và nói tên sản phẩm. Bấm micro lần nữa để dừng.'}
+          </p>}
+          {value.trim() !== '' && (status === 'idle' || status === 'loading' ? (
             <p role="status">Đang tìm sản phẩm...</p>
           ) : status === 'failed' ? (
             <div className="product-search-error" role="alert">
@@ -145,7 +175,7 @@ export default function ProductSearch({ defaultQuery = '', onSearch, onSelect }:
                 Xem tất cả {matches.length} kết quả
               </button>
             </>
-          )}
+          ))}
         </div>
       )}
     </div>
