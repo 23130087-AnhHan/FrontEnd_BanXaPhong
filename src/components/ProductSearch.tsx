@@ -109,7 +109,14 @@ export default function ProductSearch({ defaultQuery = '', onSearch, onSelect }:
   }
 
   return (
-    <div ref={containerRef} className="header-search" onBlur={(event) => {
+    <div ref={containerRef} className="header-search" onKeyDown={(event) => {
+      if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
+        event.preventDefault()
+        event.stopPropagation()
+        inputRef.current?.focus({ preventScroll: true })
+        closeSearch()
+      }
+    }} onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) {
         closeSearch()
       }
@@ -128,6 +135,7 @@ export default function ProductSearch({ defaultQuery = '', onSearch, onSelect }:
           onChange={(event) => { voice.stop(); voice.clearError(); setValue(event.target.value); setIsOpen(true); setActiveIndex(-1) }} />
         <button className={'product-search-mic' + (voice.listening ? ' listening' : '')} type="button"
           aria-label={voice.listening ? 'Dừng nghe' : 'Tìm kiếm bằng giọng nói'} aria-pressed={voice.listening}
+          aria-describedby={isOpen && (voice.listening || voice.error) ? voiceNoticeId : undefined}
           title={voice.supported ? 'Nói tên sản phẩm bằng tiếng Việt' : 'Trình duyệt chưa hỗ trợ nhận giọng nói'}
           onClick={() => {
             setIsOpen(true)

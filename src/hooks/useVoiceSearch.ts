@@ -12,6 +12,7 @@ interface VoiceRecognition {
   maxAlternatives: number
   onresult: ((event: { resultIndex: number; results: ArrayLike<RecognitionResult> }) => void) | null
   onerror: ((event: { error: string }) => void) | null
+  onnomatch: (() => void) | null
   onend: (() => void) | null
   start: () => void
   abort: () => void
@@ -22,12 +23,23 @@ type VoiceWindow = Window & {
   webkitSpeechRecognition?: new () => VoiceRecognition
 }
 
+const voiceErrors: Record<string, string> = {
+  'not-allowed': 'Bạn chưa cho phép dùng micro. Hãy cấp quyền micro cho website hoặc nhập từ khóa.',
+  'service-not-allowed': 'Trình duyệt không cho phép nhận giọng nói. Bạn có thể dùng trình duyệt hỗ trợ khác hoặc nhập từ khóa.',
+  'audio-capture': 'Không truy cập được micro. Hãy kiểm tra thiết bị và thử lại.',
+  'network': 'Không kết nối được dịch vụ nhận giọng nói. Hãy kiểm tra mạng hoặc nhập từ khóa.',
+  'no-speech': 'Chưa nghe thấy giọng nói. Bạn bấm micro và nói lại tên sản phẩm nhé.',
+  'language-not-supported': 'Trình duyệt chưa hỗ trợ nhận tiếng Việt. Bạn vẫn có thể nhập từ khóa.',
+}
+const noMatchMessage = 'Chưa nghe rõ tên sản phẩm. Bạn thử nói lại nhé.'
+
 function release(recognition: VoiceRecognition | null) {
   if (!recognition) return
   recognition.onresult = null
   recognition.onerror = null
+  recognition.onnomatch = null
   recognition.onend = null
-  recognition.abort()
+  try { recognition.abort() } catch {}
 }
 
 export default function useVoiceSearch(onResult: (text: string) => void) {
@@ -45,16 +57,37 @@ export default function useVoiceSearch(onResult: (text: string) => void) {
     setListening(false)
   }, [])
 
-  useEffect(() => () => {
-    release(recognitionRef.current)
-    recognitionRef.current = null
-  }, [])
+  useEffect(() => {
+    function stopWhenHidden() {
+      if (document.hidden) { stop(); setError('') }
+    }
+    document.addEventListener('visibilitychange', stopWhenHidden)
+    return () => {
+      document.removeEventListener('visibilitychange', stopWhenHidden)
+      const recognition = recognitionRef.current
+      recognitionRef.current = null
+      release(recognition)
+    }
+  }, [stop])
+
+  useEffect(() => {
+    if (!listening) return
+    const timer = window.setTimeout(() => {
+      stop()
+      setError('Đã dừng nghe sau 30 giây. Bạn có thể bấm micro để thử lại hoặc nhập từ khóa.')
+    }, 30000)
+    return () => window.clearTimeout(timer)
+  }, [listening, stop])
 
   function start() {
     if (recognitionRef.current) return
     setError('')
     if (!Recognition) {
       setError('Trình duyệt chưa hỗ trợ tìm kiếm giọng nói. Bạn vẫn có thể nhập từ khóa bằng bàn phím.')
+      return
+    }
+    if (!window.isSecureContext) {
+      setError('Tìm kiếm giọng nói cần kết nối HTTPS. Bạn vẫn có thể nhập từ khóa bằng bàn phím.')
       return
     }
     try {
@@ -71,26 +104,27 @@ export default function useVoiceSearch(onResult: (text: string) => void) {
           const text = result[0]?.transcript.trim().replace(/\s+/g, ' ')
           stop()
           if (text) onResult(text)
-          else setError('Chưa nghe rõ tên sản phẩm. Bạn thử nói lại nhé.')
+          else setError(noMatchMessage)
           break
         }
       }
-      recognition.onerror = () => {
+      recognition.onerror = (event) => {
         if (recognitionRef.current !== recognition) return
         stop()
-        setError('Không nhận được giọng nói. Vui lòng thử lại hoặc nhập từ khóa.')
+        setError(event.error === 'aborted' ? '' : voiceErrors[event.error] || 'Không nhận được giọng nói. Vui lòng thử lại hoặc nhập từ khóa.')
       }
-      recognition.onend = () => {
+      recognition.onnomatch = recognition.onend = () => {
         if (recognitionRef.current !== recognition) return
         stop()
-        setError('Chưa nghe rõ tên sản phẩm. Bạn thử nói lại nhé.')
+        setError(noMatchMessage)
       }
       recognitionRef.current = recognition
       setListening(true)
       recognition.start()
-    } catch {
+    } catch (error) {
       stop()
-      setError('Không mở được micro. Vui lòng thử lại hoặc nhập từ khóa.')
+      setError(error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError')
+        ? voiceErrors['not-allowed'] : 'Không mở được micro. Vui lòng thử lại hoặc nhập từ khóa.')
     }
   }
 
