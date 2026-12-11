@@ -1,7 +1,6 @@
 import type { Product } from '../components/ProductCard'
 import { variantUnit } from '../../shared/cartVariants.ts'
-
-const API_URL = 'http://localhost:3001'
+import { API_URL, apiFetch } from './client'
 
 export interface ProductDetailData {
   id: string
@@ -26,13 +25,13 @@ export interface ProductImageData {
 }
 
 export async function fetchProductDetail(productId: string): Promise<ProductDetailData | null> {
-  const res = await fetch(`${API_URL}/products/${productId}`)
+  const res = await apiFetch(`${API_URL}/products/${productId}`)
   if (!res.ok) return null
   return res.json()
 }
 
 export async function fetchProductImages(productId: string): Promise<ProductImageData[]> {
-  const res = await fetch(`${API_URL}/productImages?productId=${productId}&_sort=sortOrder`)
+  const res = await apiFetch(`${API_URL}/productImages?productId=${productId}&_sort=sortOrder`)
   if (!res.ok) return []
   return res.json()
 }
@@ -50,7 +49,7 @@ export interface ProductVariantData {
 }
 
 export async function fetchProductVariants(productId: string): Promise<ProductVariantData[]> {
-  const res = await fetch(`${API_URL}/productVariants?productId=${productId}`)
+  const res = await apiFetch(`${API_URL}/productVariants?productId=${productId}`)
   if (!res.ok) return []
   return res.json()
 }
@@ -70,7 +69,7 @@ export interface ReviewData {
 }
 
 export async function fetchProductReviews(productId: string): Promise<ReviewData[]> {
-  const res = await fetch(`${API_URL}/reviews?productId=${encodeURIComponent(productId)}`)
+  const res = await apiFetch(`${API_URL}/reviews?productId=${encodeURIComponent(productId)}`)
   if (!res.ok) throw new Error('Không tải được đánh giá sản phẩm. Vui lòng thử lại.')
   const reviews: ReviewData[] = await res.json()
   return reviews.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
@@ -105,9 +104,9 @@ interface ProductImage {
 
 export async function fetchProductsWithImages(): Promise<Product[]> {
   const [resProducts, resImages, resVariants] = await Promise.all([
-    fetch(`${API_URL}/products`),
-    fetch(`${API_URL}/productImages`),
-    fetch(`${API_URL}/productVariants`),
+    apiFetch(`${API_URL}/products`),
+    apiFetch(`${API_URL}/productImages`),
+    apiFetch(`${API_URL}/productVariants`),
   ])
 
   if (!resProducts.ok) {
