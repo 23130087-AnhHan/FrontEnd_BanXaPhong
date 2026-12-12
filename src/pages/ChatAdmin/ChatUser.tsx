@@ -60,10 +60,16 @@ export default function ChatUser({ conversation, messages, onSend, onBack }: Cha
         {messages.map((message, index) => {
           const mine = message.from === 'admin'
           const previous = messages[index - 1]
-          const showAvatar = !mine && (!previous || previous.from !== message.from)
-          return <div className={`message-line${mine ? ' message-mine' : ''}`} key={message.id}>
+          const next = messages[index + 1]
+          const isFirstInGroup = !previous || previous.from !== message.from
+          const isLastInGroup = !next || next.from !== message.from
+          const showAvatar = !mine && isLastInGroup
+          return <div className={`message-line${mine ? ' message-mine' : ''}${index > 0 && isFirstInGroup ? ' is-group-start' : ''}`} key={message.id}>
             {!mine && (showAvatar ? <span className={`avatar message-avatar avatar-${conversation.color}`}>{conversation.initials}</span> : <span className="message-avatar-spacer" />)}
-            <div className="message-content"><p className="message-bubble">{message.text}</p><time>{message.time}</time></div>
+            <div className="message-content">
+              <p className="message-bubble">{message.text}</p>
+              {isLastInGroup && <time>{message.time}</time>}
+            </div>
           </div>
         })}
       </div>
