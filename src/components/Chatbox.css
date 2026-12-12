@@ -146,7 +146,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 16px;
+  gap: 5px;
   min-height: 0;
   padding: 16px 14px;
   overflow-y: auto;
@@ -161,8 +161,12 @@
   min-width: 0;
 }
 
+.chatbox-message.is-group-start {
+  margin-top: 11px;
+}
+
 .chatbox-message p {
-  margin: 0 0 4px;
+  margin: 0;
   padding: 10px 12px;
   border: 1px solid #e4e2de;
   border-radius: 12px 12px 12px 4px;
@@ -175,6 +179,7 @@
 
 .chatbox-message time {
   display: block;
+  margin-top: 4px;
   padding: 0 2px;
   color: #6d7568;
   font-size: 10px;

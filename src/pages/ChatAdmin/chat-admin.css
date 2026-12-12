@@ -197,7 +197,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 19px;
+  gap: 5px;
   padding: 18px 30px 25px;
   overflow: auto;
 }
@@ -208,9 +208,14 @@
   gap: 9px;
 }
 
+.message-line.is-group-start {
+  margin-top: 14px;
+}
+
 .message-avatar {
   flex-basis: 29px;
   height: 29px;
+  margin-bottom: 18px;
   font-size: 8px;
 }
 
@@ -230,7 +235,7 @@
   margin: 0;
   padding: 11px 14px;
   border: 1px solid #edf0ed;
-  border-radius: 4px 15px 15px 15px;
+  border-radius: 15px 15px 15px 4px;
   background: #f6f8f6;
   color: #39473e;
   font-size: 12px;
@@ -255,7 +260,7 @@
 
 .message-mine .message-bubble {
   border-color: #367250;
-  border-radius: 15px 4px 15px 15px;
+  border-radius: 15px 15px 4px 15px;
   background: #367250;
   color: #fff;
 }
