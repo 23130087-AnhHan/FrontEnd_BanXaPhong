@@ -41,6 +41,12 @@ function readStorageList<T>(key: string): T[] {
   }
 }
 
+export function getChatInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+  return name.slice(0, 2).toUpperCase()
+}
+
 export function saveAdminChatMessage(user: { id: string; name: string }, text: string, from: LocalChatMessage['from']) {
   const content = text.trim()
   if (!content) return
@@ -60,7 +66,7 @@ const name = user.name || user.id
 const conversation: LocalChatConversation = {
     id: user.id,
     name,
-    initials: name.slice(0, 2).toUpperCase(),
+    initials: getChatInitials(name),
     color: 'green',
     preview: content,
     time: now.toISOString(),

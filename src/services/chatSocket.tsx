@@ -111,12 +111,16 @@ async function loginChat(user: string, pass: string) {
   }
 }
 
+export function chatUsernameFor(email: string) {
+  return `saponi_${email.replace(/[^a-zA-Z0-9_]/g, '_')}`
+}
+
 export async function ensureChatIdentity() {
   const nguoiDung = layNguoiDungHienTai()
   if (!nguoiDung) throw new Error('Vui lòng đăng nhập')
 
   const credentials = {
-    user: `saponi_${nguoiDung.email.replace(/[^a-zA-Z0-9_]/g, '_')}`,
+    user: chatUsernameFor(nguoiDung.email),
     pass: `saponi_${nguoiDung.id}`,
   }
   localStorage.setItem('chatAccount', JSON.stringify(credentials))

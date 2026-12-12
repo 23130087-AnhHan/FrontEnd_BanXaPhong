@@ -1,7 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ChatUser, { type ChatMessage } from './ChatUser'
-import { loadAdminChatConversations, saveAdminChatMessage, type LocalChatConversation } from '../../services/chatLocalStore'
-import { ADMIN_CHAT_USER, ensureAdminChatIdentity, sendPrivateChatMessage } from '../../services/chatSocket'
+import {
+  getChatInitials,
+  loadAdminChatConversations,
+  saveAdminChatMessage,
+  type LocalChatConversation,
+} from '../../services/chatLocalStore'
+import {
+  ADMIN_CHAT_USER,
+  chatUsernameFor,
+  ensureAdminChatIdentity,
+  sendPrivateChatMessage,
+} from '../../services/chatSocket'
 import './chat-admin.css'
 
 function formatMessageTime(value: string) {
@@ -9,37 +19,75 @@ function formatMessageTime(value: string) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
 }
 
+async function fetchChatUserNames(): Promise<Record<string, string>> {
+  try {
+    const res = await fetch('http://localhost:3001/users')
+    if (!res.ok) return {}
+    const users = (await res.json()) as { email?: string; hoTen?: string }[]
+    const map: Record<string, string> = {}
+    for (const user of users) {
+      if (user.email && user.hoTen?.trim()) {
+        map[chatUsernameFor(user.email)] = user.hoTen.trim()
+      }
+    }
+    return map
+  } catch {
+    return {}
+  }
+}
+
 export default function ChatHome() {
   const [conversations, setConversations] = useState<LocalChatConversation[]>([])
+  const [userNames, setUserNames] = useState<Record<string, string>>({})
+  const userNamesRef = useRef<Record<string, string>>({})
   const [selectedId, setSelectedId] = useState('')
   const [showThreadOnMobile, setShowThreadOnMobile] = useState(false)
 
   useEffect(() => {
+    let active = true
     const refresh = () => setConversations(loadAdminChatConversations())
     const refreshFromStorage = (event: StorageEvent) => {
       if (event.key === 'saponi:adminChat:conversations:v1') refresh()
     }
 
+    async function refreshUserNames() {
+      const map = await fetchChatUserNames()
+      if (!active) return
+      userNamesRef.current = map
+      setUserNames(map)
+    }
+
     const onSocketMessage = (event: Event) => {
       const { name, mes } = (event as CustomEvent<{ name: string; mes: string }>).detail
-      if (name !== ADMIN_CHAT_USER) 
-        saveAdminChatMessage({ id: name, name }, mes, 'customer')
+      if (name === ADMIN_CHAT_USER) return
+      const displayName = userNamesRef.current[name] || name
+      saveAdminChatMessage({ id: name, name: displayName }, mes, 'customer')
+      if (!userNamesRef.current[name]) void refreshUserNames()
     }
 
     refresh()
+    void refreshUserNames()
     ensureAdminChatIdentity().catch(() => {})
     window.addEventListener('chat:message', onSocketMessage)
     window.addEventListener('chat:inbox-updated', refresh)
     window.addEventListener('storage', refreshFromStorage)
     return () => {
+      active = false
       window.removeEventListener('chat:message', onSocketMessage)
       window.removeEventListener('chat:inbox-updated', refresh)
       window.removeEventListener('storage', refreshFromStorage)
     }
   }, [])
 
-  const selectedConversation = conversations.find((item) => item.id === selectedId) ?? conversations[0]
-  const visibleConversations = conversations
+  const visibleConversations = conversations.map((item) => {
+    const resolvedName = userNames[item.id] || item.name
+    return {
+      ...item,
+      name: resolvedName,
+      initials: getChatInitials(resolvedName),
+    }
+  })
+  const selectedConversation = visibleConversations.find((item) => item.id === selectedId) ?? visibleConversations[0]
   const messages: ChatMessage[] = (selectedConversation?.messages ?? []).map((message) => ({
     ...message,
     time: formatMessageTime(message.time),
@@ -57,7 +105,7 @@ export default function ChatHome() {
     try {
       await ensureAdminChatIdentity()
       await sendPrivateChatMessage(selectedConversation.id, text)
-    } catch (error) {
+    } catch {
     }
   }
 
